@@ -100,3 +100,52 @@ export function formatBytes(bytes: number): string {
   } while (v >= 1024 && i < units.length - 1)
   return `${v.toFixed(1)} ${units[i]}`
 }
+
+// ── Split mode ──────────────────────────────────────────────────────────────
+
+/** Fewer than two parts is not a split; more than this is a folder, not a cut. */
+export const MIN_SPLIT_PARTS = 2
+export const MAX_SPLIT_PARTS = 30
+
+/**
+ * Where to cut an even split into `parts` pieces, in seconds.
+ *
+ * Only the interior cut points — ffmpeg's segmenter always starts at 0 and ends
+ * at the file's end, so asking it for N pieces needs N-1 times. Kept as exact
+ * fractions of the duration rather than rounded seconds: the segmenter snaps
+ * each cut to the nearest keyframe anyway, and rounding twice would only add
+ * error on top of that.
+ */
+export function splitCutTimes(duration: number, parts: number): number[] {
+  if (!Number.isFinite(duration) || duration <= 0) return []
+  const n = Math.round(parts)
+  if (n < MIN_SPLIT_PARTS) return []
+  const out: number[] = []
+  for (let i = 1; i < n; i++) out.push((duration * i) / n)
+  return out
+}
+
+/** `clip.mp4` → `clip-part-3-of-5.mp4`. Numbering is 1-based: it is for humans. */
+export function makePartFilename(sourceName: string, index: number, total: number): string {
+  const base = sourceName.replace(/\.[a-z0-9]{1,5}$/i, '')
+  return `${base}-part-${index + 1}-of-${total}.mp4`
+}
+
+/**
+ * Peak memory while splitting: the source sits in MEMFS while every part is
+ * built, so the worst case is both copies at once — roughly twice the file.
+ * Parts are stream copies, so the output total is the source size, not more.
+ */
+export function estimateSplitPeakBytes(sourceBytes: number): number {
+  return sourceBytes * 2
+}
+
+/**
+ * How far an even split can drift. Cuts land on keyframes, so a part is only as
+ * close to `duration / parts` as the file's keyframe spacing allows. Returned
+ * in seconds for the honest "≈" shown before the split runs.
+ */
+export function splitAccuracyHint(duration: number, parts: number): string {
+  const each = duration / parts
+  return `≈ ${formatTime(each)} each — exact boundaries land on the nearest keyframe`
+}

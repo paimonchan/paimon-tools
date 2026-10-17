@@ -346,7 +346,7 @@ export const TOOLS: ToolDefinition[] = [
     icon: 'scissors',
     keywords: ['video', 'slice', 'trim', 'cut', 'mp4', 'clip', 'lossless', 'video cutter', 'trim mp4', 'cut video', 'range'],
     description:
-      'Slice and trim MP4 videos losslessly in your browser. Set a start/end range and download a clip — stream-copied, no re-encode, no quality loss. 100% client-side, video never leaves your device.',
+      'Trim an MP4 to a start/end range, or split it into N equal parts — both lossless stream copies. Every part starts on a keyframe and the parts tile end to end, so joining them back reproduces the original. 100% client-side, nothing uploaded.',
   },
   {
     id: 'video-merge',

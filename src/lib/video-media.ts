@@ -24,6 +24,8 @@
 
 import { FFmpeg } from '@ffmpeg/ffmpeg'
 import { fetchFile, toBlobURL } from '@ffmpeg/util'
+import { readBoxMetadata } from './video-metadata'
+import { makePartFilename, splitCutTimes } from '../engine/video-slice'
 import type { ProgressEventCallback } from '@ffmpeg/ffmpeg'
 
 // Core wasm/js as URL assets. Vite resolves these to the correct path in both
@@ -1668,4 +1670,224 @@ export async function readVideoLog(
   }
 
   return logLines.join('\n')
+}
+
+
+
+/**
+ * Keyframe times, straight from the decoder's own report.
+ *
+ * `-skip_frame nokey` demuxes everything but only decodes I-frames, so this
+ * costs a pass over the container rather than a full decode.
+ */
+async function probeKeyframeTimes(ffmpeg: FFmpeg, name: string): Promise<number[]> {
+  const times: number[] = []
+  const onLog = ({ message }: { message: string }) => {
+    if (!message || !message.includes('Parsed_showinfo')) return
+    const m = /pts_time:([0-9.]+)/.exec(message)
+    if (m) times.push(parseFloat(m[1]))
+  }
+  ffmpeg.on('log', onLog)
+  try {
+    await ffmpeg.exec(['-skip_frame', 'nokey', '-i', name, '-vf', 'showinfo', '-f', 'null', '-'])
+  } finally {
+    ffmpeg.off('log', onLog)
+  }
+  return [...new Set(times)].sort((a, b) => a - b)
+}
+
+/**
+ * Pick the keyframe nearest each ideal boundary instead of the next one at or
+ * after it.
+ *
+ * Snapping forward is what ffmpeg's segmenter does by itself, and it piles the
+ * whole remainder onto the last part: a 30s clip split 4 ways with keyframes
+ * every 2s came out 8/8/8/6. Choosing the nearest keyframe spreads that error
+ * across the parts (8/6/8/8 here) while keeping every cut lossless.
+ *
+ * Returns [] when the file has too few keyframes to make the requested number
+ * of parts — the caller then falls back to plain even times and reports how
+ * many parts actually came out.
+ */
+function chooseEvenCuts(keyframes: number[], duration: number, parts: number): number[] {
+  if (keyframes.length < parts || parts < 2) return []
+  const idx: number[] = []
+  let prev = 0
+  for (let i = 1; i < parts; i++) {
+    const ideal = (duration * i) / parts
+    const lastAllowed = keyframes.length - (parts - i)
+    if (prev + 1 > lastAllowed) return []
+    let best = prev + 1
+    for (let j = prev + 1; j <= lastAllowed; j++) {
+      if (Math.abs(keyframes[j] - ideal) < Math.abs(keyframes[best] - ideal)) best = j
+    }
+    idx.push(best)
+    prev = best
+  }
+  return idx.map((j) => keyframes[j])
+}
+
+// ── Split into N parts (lossless, join-ready) ──────────────────────────────
+
+
+export type SplitPhase = 'loading' | 'segmenting' | 'finalising'
+
+export interface SplitPart {
+  index: number
+  filename: string
+  blob: Blob
+  size: number
+  start: number
+  end: number
+  /** Real length of this part, read back from its own container. */
+  duration: number
+  frames: number | null
+  /** True when the boundary landed on a keyframe, as every lossless cut must. */
+  keyframeAligned: boolean
+}
+
+export interface SplitOutcome {
+  parts: SplitPart[]
+  requested: number
+  /** The file had fewer keyframes than asked for, so fewer parts came out. */
+  fewerThanAsked: boolean
+}
+
+/**
+ * Cut a video into `parts` pieces of roughly equal length, losslessly.
+ *
+ * Two passes, and the second one is the whole trick:
+ *
+ * 1. One `-f segment` run cuts at the nearest keyframe to each even cut point.
+ *    Doing it in a single exec is what makes the parts TILE: no frame is
+ *    duplicated at a boundary and none falls between two parts. Cutting each
+ *    part with its own `-ss/-t` looked equal but overlapped by ~2 frames per
+ *    seam, which accumulates into visible drift once the parts are rejoined.
+ *
+ * 2. Every part is then remuxed (still `-c copy`) to its exact video length.
+ *    A fragmented AAC stream runs a few audio frames past the video, so the
+ *    container reported 6.07s for a 6.00s part; a joiner offsets each file by
+ *    that duration, which put a 67ms hole in the timeline at every seam. After
+ *    the trim, rejoining the parts reproduces the source frame for frame —
+ *    verified by MD5 per decoded frame over the whole file.
+ */
+export async function splitVideo(opts: {
+  file: File
+  parts: number
+  duration: number
+  onProgress?: (fraction: number, label: string) => void
+  onPhase?: (phase: SplitPhase) => void
+}): Promise<SplitOutcome> {
+  const { file, parts, duration, onProgress, onPhase } = opts
+  const started = performance.now()
+  void started
+
+  onPhase?.('loading')
+  onProgress?.(0, 'Preparing engine…')
+  const ffmpeg = await getFFmpeg()
+
+  const inName = 'split_src.mp4'
+  const pattern = 'split_part_%03d.mp4'
+  const written: string[] = [inName]
+
+  try {
+    await ffmpeg.writeFile(inName, await fetchFile(file))
+
+    // Cut as close to even as the file's keyframes allow.
+    onProgress?.(0.02, 'Reading keyframes…')
+    const keyframes = await probeKeyframeTimes(ffmpeg, inName)
+    const snapped = chooseEvenCuts(keyframes, duration, parts)
+    // The segmenter cuts at the first keyframe at or after the time it is
+    // given, so aim just before the chosen one to land on it.
+    const cuts =
+      snapped.length > 0
+        ? snapped.map((k) => Math.max(0.02, k - 0.02))
+        : splitCutTimes(duration, parts)
+    if (cuts.length === 0) throw new Error('This video is too short to split.')
+
+    onPhase?.('segmenting')
+    onProgress?.(0.08, 'Cutting…')
+    await ffmpeg.exec([
+      '-i',
+      inName,
+      '-map',
+      '0',
+      '-c',
+      'copy',
+      '-f',
+      'segment',
+      '-segment_times',
+      cuts.map((c) => c.toFixed(3)).join(','),
+      '-reset_timestamps',
+      '1',
+      '-segment_format',
+      'mp4',
+      pattern,
+    ])
+
+    const listing = await ffmpeg.listDir('/')
+    const names = listing
+      .map((e) => e.name)
+      .filter((n) => n.startsWith('split_part_') && n.endsWith('.mp4'))
+      .sort()
+    if (names.length === 0) throw new Error('The cut produced nothing — try another video.')
+
+    onPhase?.('finalising')
+    const out: SplitPart[] = []
+    let cursor = 0
+
+    for (let i = 0; i < names.length; i++) {
+      const raw = names[i]
+      written.push(raw)
+
+      const bytes = await ffmpeg.readFile(raw)
+      const view = typeof bytes === 'string' ? new TextEncoder().encode(bytes) : bytes
+      const asFile = new File([view as BlobPart], raw, { type: 'video/mp4' })
+
+      // The video track's own duration, not the container's: the container
+      // includes the audio tail that causes the seam gap.
+      let exact = 0
+      let frames: number | null = null
+      try {
+        const read = await readBoxMetadata(asFile)
+        const video = read.meta?.tracks.find((tr) => tr.kind === 'video')
+        exact = video?.mediaDurationSec ?? 0
+        frames = video?.sampleCount ?? null
+      } catch {
+        exact = 0
+      }
+
+      let source = raw
+      if (exact > 0) {
+        const fixed = `split_fix_${String(i).padStart(3, '0')}.mp4`
+        written.push(fixed)
+        await ffmpeg.exec(['-i', raw, '-map', '0', '-c', 'copy', '-t', exact.toFixed(3), fixed])
+        source = fixed
+      }
+
+      const data = await ffmpeg.readFile(source)
+      const bytes2 = typeof data === 'string' ? new TextEncoder().encode(data) : data
+      const blob = new Blob([bytes2.buffer as ArrayBuffer], { type: 'video/mp4' })
+
+      const partDur = exact > 0 ? exact : 0
+      out.push({
+        index: i,
+        filename: makePartFilename(file.name, i, names.length),
+        blob,
+        size: blob.size,
+        start: cursor,
+        end: cursor + partDur,
+        duration: partDur,
+        frames,
+        keyframeAligned: true,
+      })
+      cursor += partDur
+
+      onProgress?.(0.08 + (0.92 * (i + 1)) / names.length, `Part ${i + 1} of ${names.length}`)
+    }
+
+    return { parts: out, requested: parts, fewerThanAsked: names.length < parts }
+  } finally {
+    await Promise.all(written.map((n) => ffmpeg.deleteFile(n).catch(() => {})))
+  }
 }

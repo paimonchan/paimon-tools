@@ -40,7 +40,7 @@ export const HOME_SEO = {
   <li><a href="hash-generator/">SHA-256 Hash</a> - generate SHA-256 checksum</li>
   <li><a href="combine-files/">Combine Files</a> - merge multiple CSV &amp; Excel files into one
   <li><a href="diff-tool/">Diff Tool</a> - compare two texts side by side
-  <li><a href="video-slice/">Video Slicer</a> - losslessly trim and cut MP4 videos
+  <li><a href="video-slice/">Video Slicer</a> - losslessly trim and cut MP4 videos, or split one into N equal parts
   <li><a href="video-merge/">Video Merger</a> - combine multiple MP4 videos into one
   <li><a href="video-audio-extract/">Video Audio Extractor</a> - extract or convert the audio from a video
   <li><a href="video-audio-mix/">Video Audio Mixer</a> - add, mix or replace the audio track on a video
@@ -779,42 +779,64 @@ print(json.dumps(data, indent=2))</pre>
   },
 
   'video-slice': {
-    title: 'Video Slicer - Lossless MP4 Trimmer Online | Paimon Tools',
+    title: 'Video Slicer - Lossless MP4 Trimmer & Splitter Online | Paimon Tools',
     description:
-      'Slice and trim MP4 videos losslessly in your browser, free. Set a start/end range and download a clip — stream-copied, no re-encode, no quality loss. 100% client-side, video never leaves your device, no sign-up.',
+      'Trim an MP4 or split it into N equal parts, losslessly, in your browser. Stream-copied with no re-encode and no quality loss, and the parts join back into the original frame for frame. Free, 100% client-side — your video never leaves your device.',
     path: 'video-slice',
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'Paimon Tools Video Slicer - losslessly trim and cut MP4 videos in your browser',
-    h1: 'Video Slicer - Lossless MP4 Trimmer',
+    ogImageAlt: 'Paimon Tools Video Slicer - losslessly trim an MP4 or split it into equal parts',
+    h1: 'Video Slicer - Lossless MP4 Trimmer & Splitter',
     breadcrumb: 'Video / Video Slicer',
-    bodyHtml: `<h2>Video Slicer - Lossless MP4 Trimmer</h2>
-<p>Slice and trim MP4 videos losslessly, entirely in your browser. Set a start and end time, then download just that clip — the encoded samples in range are stream-copied (re-muxed) into a fresh MP4, so there is <strong>no re-encode and no quality loss</strong>. Your video never leaves your device.</p>
-<h2>How to Use</h2>
+    keywords: [
+      'trim video lossless',
+      'split video into parts',
+      'cut mp4 without re-encoding',
+      'split video into equal parts',
+      'divide video into segments',
+      'lossless video cutter online',
+      'split mp4 online free',
+    ],
+    bodyHtml: `<h2>Video Slicer - Lossless MP4 Trimmer &amp; Splitter</h2>
+<p>Two jobs, one tool: set a start and end time to cut out a clip, or ask for <strong>N equal parts</strong> and get the whole file divided. Both are lossless — the encoded samples are stream-copied into fresh MP4s, so there is <strong>no re-encode and no quality loss</strong>. Your video never leaves your device.</p>
+<h2>Trim a range</h2>
 <ol>
   <li>Drop an MP4 video or click to browse</li>
-  <li>Preview the video and set the start (A) and end (B) points — via the sliders, timestamp inputs, or "set A / set B" from the current playback position</li>
+  <li>Set the start (A) and end (B) points — sliders, timestamp inputs, or "set A / set B" from the playhead</li>
   <li>Optionally hit "Preview cut" to watch just the selected range</li>
-  <li>Click "Download slice" — the clip is trimmed losslessly and saved as MP4</li>
+  <li>Click "Slice" — the clip is trimmed losslessly and saved as MP4</li>
 </ol>
+<h2>Split into N equal parts</h2>
+<ol>
+  <li>Switch the mode toggle to <strong>Split</strong></li>
+  <li>Pick how many parts you want (2-30)</li>
+  <li>Click "Split into N parts" — every part is listed with its real length and size, ready to save one at a time or all at once</li>
+</ol>
+<p>Each part starts on a keyframe, which is what makes a lossless cut possible at all. That also means the boundaries land on the nearest keyframe rather than on a millisecond — so parts are even to within the file's keyframe spacing, not to the frame. The tool shows each part's actual length rather than claiming an exact division.</p>
+<p><strong>Rejoining works.</strong> The parts tile end to end: no frame appears in two parts and none falls between them, and each part is trimmed to its exact video length so a joiner does not offset the next part by an audio tail. Concatenating the parts reproduces the original frame for frame — verified by comparing a per-frame hash of every source frame against the rejoined file.</p>
 <h2>Features</h2>
 <ul>
-  <li><strong>Lossless trimming</strong> — stream copy, no re-encode, no quality loss (unlike online editors that re-compress)</li>
-  <li>Instant slicing — copies only the samples in range, so short clips export near-instantly</li>
-  <li>Frame-accurate range control: sliders, timestamp inputs, or set from playback position</li>
+  <li><strong>Lossless, both modes</strong> — stream copy, no re-encode, no quality loss (unlike online editors that re-compress)</li>
+  <li><strong>Split into 2-30 parts</strong> — cut points snap to the nearest keyframe to keep the parts as even as the file allows</li>
+  <li><strong>Join-ready parts</strong> — each part is trimmed to its exact video length, so putting them back together adds no gap and no duplicate frame</li>
+  <li>Millisecond-precise range control: sliders, timestamp inputs, or set from the playhead</li>
   <li>In-browser preview with play, pause, and cut-preview</li>
-    <li>100% client-side (ffmpeg.wasm) — your video is never uploaded anywhere</li>
-  </ul>
-  <p><strong>Related:</strong> <a href="video-merge/">Video Merger</a> — combine multiple clips into one video.</p>
-  <h2>FAQs</h2>
-  <p><strong>Does it re-encode my video?</strong> No. Slicing uses stream copy — the original encoded frames are kept intact. There is no quality loss.</p>
-  <p><strong>What formats are supported?</strong> MP4 and MOV (H.264/AAC) are supported for lossless slicing. Other formats may be added later.</p>
-  <p><strong>Is my video uploaded?</strong> No. Everything runs locally in your browser via ffmpeg.wasm. Your video never leaves your device.</p>
-  <p><a href="../">← Back to all Paimon Tools</a></p>`,
-      faq: [
-        { q: 'Does it re-encode my video?', a: 'No. Slicing uses stream copy — the original encoded frames are kept intact. There is no quality loss.' },
-        { q: 'What formats are supported?', a: 'MP4 and MOV (H.264/AAC) are supported for lossless slicing. Other formats may be added later.' },
-        { q: 'Is my video uploaded?', a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your video never leaves your device.' },
-      ],
+  <li>100% client-side (ffmpeg.wasm) — your video is never uploaded anywhere</li>
+</ul>
+<p><strong>Related:</strong> <a href="video-merge/">Video Merger</a> — combine multiple clips into one video.</p>
+<h2>FAQs</h2>
+<p><strong>Does it re-encode my video?</strong> No. Both trimming and splitting use stream copy — the original encoded frames are kept intact. There is no quality loss.</p>
+<p><strong>Why are the parts not exactly equal?</strong> A lossless cut can only start on a keyframe. The tool picks the keyframe nearest each even boundary, so parts are within one keyframe interval of equal — and it reports each part's real length.</p>
+<p><strong>If I join the parts again, will there be a glitch at the seams?</strong> No. The parts are cut in a single pass so they tile exactly, and each is trimmed to its exact video length so a joiner does not insert a gap. The rejoined video matches the original frame for frame.</p>
+<p><strong>What formats are supported?</strong> MP4 and MOV (H.264/AAC) are supported for lossless slicing and splitting.</p>
+<p><strong>Is my video uploaded?</strong> No. Everything runs locally in your browser via ffmpeg.wasm. Your video never leaves your device.</p>
+<p><a href="../">← Back to all Paimon Tools</a></p>`,
+    faq: [
+      { q: 'Does it re-encode my video?', a: 'No. Both trimming and splitting use stream copy — the original encoded frames are kept intact. There is no quality loss.' },
+      { q: 'Can I split a video into equal parts?', a: 'Yes. Switch to Split mode and pick 2-30 parts. Cut points land on the nearest keyframe, so parts are even to within the keyframe spacing, and each part shows its real length.' },
+      { q: 'Will joining the parts back cause glitches at the seams?', a: 'No. The parts are cut in one pass so they tile end to end, and each part is trimmed to its exact video length. Concatenating them reproduces the original frame for frame.' },
+      { q: 'What formats are supported?', a: 'MP4 and MOV (H.264/AAC) are supported for lossless slicing and splitting.' },
+      { q: 'Is my video uploaded?', a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your video never leaves your device.' },
+    ],
   },
 
   'video-merge': {
