@@ -257,6 +257,10 @@ async function probeSpec(
   // US camcorders produce, and an integer-only pattern silently returns null for
   // every one of them.
   const fpsMatch = videoLine.match(/,\s*(\d+(?:\.\d+)?(?:\/\d+)?)\s*fps/)
+  // The BASE rate (`tbr`) — the number a lossless copy concat actually needs to
+  // agree on. The averaged "N fps" above is rounded to two decimals by ffmpeg,
+  // so chunks of one capture differ there (48.01 vs 48.02) while sharing this.
+  const tbrMatch = videoLine.match(/,\s*(\d+(?:\.\d+)?(?:\/\d+)?)\s*tbr/)
 
   // Audio line: "... Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 128 kb/s"
   const audioMatch = audioLine.match(/Audio:\s*(\w+)/)
@@ -274,6 +278,7 @@ async function probeSpec(
   if (!codec || !pixMatch || !fpsMatch) return null
 
   const [fpsNum, fpsDen] = parseFps(fpsMatch[1])
+  const [baseFpsNum, baseFpsDen] = parseFps(tbrMatch?.[1])
   // Channel value is either a number ("2 channels") or a layout word ("stereo"/"mono").
   const channelVal = channelMatch?.[1]?.toLowerCase()
   const channels =
@@ -290,6 +295,8 @@ async function probeSpec(
     height: Number(pixMatch[3]),
     fpsNum,
     fpsDen,
+    baseFpsNum,
+    baseFpsDen,
     rotation,
     audioCodec: audioMatch?.[1]?.toLowerCase() || '',
     sampleRate: sampleRateMatch ? Number(sampleRateMatch[1]) : 0,

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 
 import {
+  averageRatesDiffer,
   checkCompatibility,
   makeMergedFilename,
   sanitizeFsName,
@@ -273,6 +274,33 @@ export default function VideoMergerTool() {
   const overHard = totalSize > HARD_SIZE_LIMIT
   const mismatchCount = files.filter((f) => f.mismatch).length
 
+  // Variable frame rate: the averaged rates disagree while the base rate agrees,
+  // which is exactly the case a copy merge handles fine. Say so instead of
+  // leaving the different numbers on screen unexplained.
+  const rateFacts = (() => {
+    const specs = files.map((f) => f.spec).filter((s): s is VideoSpec => !!s)
+    if (specs.length < 2) return null
+    const mergable = specs.map((spec, i) => ({
+      name: files[i]?.file.name ?? '',
+      spec,
+      duration: 0,
+      size: files[i]?.file.size ?? 0,
+    }))
+    if (!averageRatesDiffer(mergable)) return null
+    const averages = [
+      ...new Set(
+        specs
+          .filter((s) => s.fpsDen > 0 && s.fpsNum > 0)
+          .map((s) => (s.fpsNum / s.fpsDen).toFixed(2)),
+      ),
+    ]
+    const base = specs.find((s) => (s.baseFpsNum ?? 0) > 0 && (s.baseFpsDen ?? 0) > 0)
+    const baseLabel = base
+      ? `${((base.baseFpsNum ?? 0) / (base.baseFpsDen ?? 1)).toFixed(2).replace(/\.00$/, '')} fps`
+      : null
+    return { averages, baseLabel }
+  })()
+
   // Spec badge for a file, or the mismatch reason.
   const specLabel = (q: QueuedFile): string => {
     const s = q.spec
@@ -470,6 +498,16 @@ export default function VideoMergerTool() {
                 <span className="font-semibold">⛔ Videos don't match — can't merge losslessly.</span>{' '}
                 Highlighted file(s) differ from the first one (resolution / frame rate / codec).
                 Remove or replace them to enable lossless merge.
+              </div>
+            )}
+
+            {/* Variable frame rate note — mergeable, just not evenly timed */}
+            {mismatchCount === 0 && rateFacts && (
+              <div className="rounded-md border border-ink-700/60 bg-ink-900/40 px-3 py-2 text-[11px] text-ink-400">
+                <span className="font-semibold text-ink-300">Variable frame rate.</span> These clips
+                average {rateFacts.averages.join(' / ')} fps
+                {rateFacts.baseLabel ? `, but they all share the same ${rateFacts.baseLabel} base rate` : ''}{' '}
+                — chunks of one recording. The copy merge is still exact: every frame is kept.
               </div>
             )}
 
