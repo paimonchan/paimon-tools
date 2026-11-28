@@ -43,7 +43,7 @@ and discarded when you close the tab.
 
 ## 🧰 Tools
 
-**32 tools** across five categories, plus a multi-language code playground.
+**33 tools** across six categories, plus a multi-language code playground.
 
 ### 🔄 Convert
 
@@ -87,6 +87,12 @@ commas, and comments are accepted.
 | [Video Compare](https://paimonchan.github.io/paimon-tools/video-compare/) | Play two clips frame-locked on one canvas — side by side, swipe, difference or blink — with PSNR and a difference metric |
 | [Image to Video](https://paimonchan.github.io/paimon-tools/image-to-video/) | Turn a photo plus an audio track into an MP4 (landscape or vertical) |
 | [Music Video Builder](https://paimonchan.github.io/paimon-tools/music-video/) | Loop a cover video under a playlist of songs + YouTube chapter list |
+
+### 🖼️ Image
+
+| Tool | What it does |
+|------|--------------|
+| [Image Resizer](https://paimonchan.github.io/paimon-tools/image-resize/) | Resize one image or a batch by megapixels (48 MP → 8 MP) or exact width — JPEG/PNG/WebP out, EXIF rotation fixed, never upscaled, no ffmpeg |
 
 ### 🛠️ Utilities
 

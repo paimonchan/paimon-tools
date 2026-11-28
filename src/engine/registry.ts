@@ -31,13 +31,13 @@ export interface ToolOutput {
 }
 /** Fields shared by every tool — enough for sidebar rendering & palette search. */
 export type IconName =
-  'arrow-left-right' | 'braces' | 'file-code' | 'file-spreadsheet' | 'file-json' | 'file-text' | 'fingerprint' | 'git-branch' | 'git-compare' | 'hash' | 'layers' | 'minimize-2' | 'play' | 'list' | 'scissors' | 'merge' | 'music' | 'clapperboard' | 'volume-x' | 'image' | 'scaling' | 'image-play' | 'list-music' | 'gauge' | 'chevrons-down-up' | 'file-search' | 'columns-2'
+  'arrow-left-right' | 'braces' | 'file-code' | 'file-spreadsheet' | 'file-json' | 'file-text' | 'fingerprint' | 'git-branch' | 'git-compare' | 'hash' | 'layers' | 'minimize-2' | 'play' | 'list' | 'scissors' | 'merge' | 'music' | 'clapperboard' | 'volume-x' | 'image' | 'scaling' | 'image-play' | 'list-music' | 'gauge' | 'chevrons-down-up' | 'file-search' | 'columns-2' | 'images'
 export interface ToolBase {
   id: ToolId
   name: string
   /** Optional shorter label for tight UI (sidebar, palette). Falls back to `name`. */
   shortName?: string
-  category: 'Convert' | 'Format' | 'Video' | 'Tools' | 'Database'
+  category: 'Convert' | 'Format' | 'Video' | 'Image' | 'Tools' | 'Database'
   icon: IconName
   keywords: string[]
   description: string
@@ -73,7 +73,7 @@ const SAMPLE = {
   uglyJson: `{"id":1,"name":"Paimon","role":"Guide","stats":{"hp":10164,"atk":311,"def":1234},"tags":["emergency","food","best"]}`,
 }
 // ── Categories ────────────────────────────────────────
-export const CATEGORIES = ['Convert', 'Format', 'Video', 'Tools', 'Database'] as const
+export const CATEGORIES = ['Convert', 'Format', 'Video', 'Image', 'Tools', 'Database'] as const
 // ── Tool registry ─────────────────────────────────────
 export const TOOLS: ToolDefinition[] = [
   {
@@ -479,6 +479,17 @@ export const TOOLS: ToolDefinition[] = [
     keywords: ['music video', 'mv builder', 'loop video', 'cover loop', 'playlist to video', 'album video', 'add music to video', 'song list video', 'youtube chapters', 'chapter timestamps', 'video chapters', 'album cover video', 'full album video', 'music compilation video'],
     description:
       'Loop one cover video under a playlist of songs and get a single MP4, plus a ready-to-paste YouTube chapter list so each song shows up on the progress bar. The cover is never re-encoded. 100% client-side, nothing uploaded.',
+  },
+  {
+    id: 'image-resize',
+    name: 'Image Resizer',
+    shortName: 'Image Resizer',
+    category: 'Image',
+    type: 'ref',
+    icon: 'images',
+    keywords: ['resize image', 'resize photo', 'image resizer', 'megapixels', 'mp', 'shrink photo', 'scale image', 'downscale image', 'batch resize', 'resize multiple images', 'convert image', 'jpeg', 'png', 'webp', 'avif', 'photo too big', 'reduce image size', 'image dimensions', 'set image width', 'heic'],
+    description:
+      'Resize one image or a whole batch in your browser — by megapixels (says 48 MP, wants 8) or by an exact width. Keeps the aspect ratio, honours EXIF rotation, never upscales, and can write JPEG, PNG or WebP. No ffmpeg, no upload: the picture is decoded, scaled and encoded on your device.',
   },
 ]
 // ── Lookup helpers ────────────────────────────────────

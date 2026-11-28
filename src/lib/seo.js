@@ -53,6 +53,7 @@ export const HOME_SEO = {
   <li><a href="video-compare/">Video Compare</a> - play two videos side by side, frame-locked, with a difference view and PSNR</li>
   <li><a href="image-to-video/">Image to Video</a> - turn a photo and an audio track into an MP4, with vertical presets for Reels and Shorts
   <li><a href="music-video/">Music Video Builder</a> - loop a cover video under a playlist of songs and get the YouTube chapter list
+  <li><a href="image-resize/">Image Resizer</a> - resize a photo by megapixels or exact width, in your browser
   <li><a href="postgres-explain/">PostgreSQL EXPLAIN Visualizer</a> - visualize query plans
 </ul>
 <p><em>100% client-side, open source, privacy-first. Enable JavaScript for the full interactive experience.</em></p>`,
@@ -1375,6 +1376,76 @@ print(json.dumps(data, indent=2))</pre>
       { q: 'Are my files uploaded?', a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your video and music never leave your device.' },
     ],
   },
+  'image-resize': {
+    title: 'Image Resizer - Resize Photos by Megapixels or Width, In Your Browser | Paimon Tools',
+    description:
+      'Resize one image or a whole batch by megapixels (48 MP to 8 MP) or by an exact width — JPEG, PNG or WebP out, EXIF rotation fixed, never upscaled. No upload, no ffmpeg: the picture is scaled in your browser.',
+    path: 'image-resize',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageAlt: 'Paimon Tools Image Resizer - resize photos by megapixels in your browser',
+    h1: 'Image Resizer - Resize Photos by Megapixels or Width',
+    breadcrumb: 'Image / Image Resizer',
+    keywords: [
+      'resize image',
+      'resize photo online',
+      'image resizer',
+      'megapixels to pixels',
+      'resize to 8 MP',
+      'batch image resize',
+      'shrink image file size',
+      'convert image to webp',
+      'reduce image resolution',
+      'set image width',
+      'resize photo without uploading',
+    ],
+    preloads: [],
+    bodyHtml: `<h2>Image Resizer - Resize Photos by Megapixels or Width</h2>
+<p>Drop one image or a hundred and resize them all in this tab. Set the target in <strong>megapixels</strong> (this photo is 48 MP, I need 8) or as an <strong>exact width</strong>, and every file keeps its own aspect ratio. Your pictures are never uploaded — decoding, scaling and encoding all happen on your device, with no ffmpeg and no server involved.</p>
+<h2>How to use it</h2>
+<ol>
+  <li>Drop your images, or click to browse — batch as many as you like</li>
+  <li>Pick the target: <strong>Megapixels</strong> (with one-tap presets) or <strong>Exact width</strong></li>
+  <li>Choose the output format — keep it, or convert to JPEG, PNG or WebP</li>
+  <li>Hit "Resize" — each result shows the before and after size, and saves in one click</li>
+</ol>
+<h2>Why megapixels</h2>
+<p>Megapixels is how photos actually get described — "12 MP camera", "48 MP sensor". Working in MP keeps the aspect ratio for you: ask for 8 MP from a 4:3 photo and you get 3265×2449, from a 16:9 photo you get 3771×2121. Dimensions have to land on whole pixels, so the result is a fraction under the number you asked for, and each row shows the exact size it will get rather than an approximation.</p>
+<h2>Formats and what they cost you</h2>
+<ul>
+  <li><strong>PNG</strong> — lossless pixels, keeps transparency. Always the bigger file.</li>
+  <li><strong>JPEG</strong> — no transparency (transparent areas are filled white), and lossy at any quality below 100%. Best for photos.</li>
+  <li><strong>WebP</strong> — smaller than JPEG at the same quality, and keeps transparency.</li>
+  <li><strong>Keep format</strong> — stays in whatever you dropped, so a PNG stays a PNG.</li>
+</ul>
+<p>Resizing an image is <strong>not the same as trimming a video catalog</strong>: there is no stream copy here. Re-encoding is unavoidable when pixels are resampled, so the tool states it plainly instead of pretending otherwise. PNG output is lossless; JPEG and WebP are not, at any quality below 100%.</p>
+<h2>Features</h2>
+<ul>
+  <li><strong>By megapixels or exact width</strong> — never upscaled, presets bigger than your source are disabled</li>
+  <li><strong>Batch</strong> — many images at once, all to the same target, each result saved individually or all together</li>
+  <li><strong>EXIF rotation honoured</strong> — a phone photo taken sideways comes out upright</li>
+  <li><strong>Halving downscale</strong> — big reductions are done in steps rather than one jump, so edges stay clean instead of jagged</li>
+  <li><strong>Honest per-file numbers</strong> — source size → output size, source MP → target MP</li>
+  <li>100% client-side — no upload, no ffmpeg, nothing sent anywhere</li>
+</ul>
+<h2>FAQs</h2>
+<p><strong>Does it upload my photos?</strong> No. Everything happens in this tab; the pictures never leave your device.</p>
+<p><strong>Why is the result slightly under the MP I asked for?</strong> Sizes have to be whole pixels. Ask for 8 MP and you get the nearest dimensions that keep the aspect ratio, which lands a hair under — the exact size is shown on every row.</p>
+<p><strong>Does it make my photo bigger?</strong> Never. If the target is larger than the source, the tool leaves the size alone and says so rather than inventing pixels.</p>
+<p><strong>Will resizing make my image lossy?</strong> PNG output is lossless. JPEG and WebP re-encode, so they are lossy at any quality below 100% — unavoidable when pixels are resampled.</p>
+<p><strong>Can it open HEIC from an iPhone?</strong> Only where the browser has a HEIC decoder (Safari). Desktop Chrome and Firefox cannot decode HEIC at all, and the tool says which file it could not read instead of failing silently.</p>
+<p><strong>Anything that will not work?</strong> Images past 16384 pixels on a side, or with an absurd pixel count, are refused up front — that is a hard browser canvas limit, not a choice of this tool.</p>
+<p><strong>Related:</strong> <a href="video-frame-grabber/">Video Frame Grabber</a> — pull a still out of a video first, <a href="video-resize/">Video Resizer</a> — the same idea for video, <a href="image-to-video/">Image to Video</a> — turn a resized photo into a video.</p>
+<p><a href="../">← Back to all Paimon Tools</a></p>`,
+    faq: [
+      { q: 'Does it upload my photos?', a: 'No. Everything happens in this tab: the images are decoded, scaled and encoded on your device and never leave it.' },
+      { q: 'Why is the result slightly under the megapixels I asked for?', a: 'Sizes have to be whole pixels. Ask for 8 MP and you get the nearest dimensions that keep the aspect ratio, which lands a fraction under. The exact size is shown on each row before you run it.' },
+      { q: 'Can it make my photo bigger?', a: 'No. If the target is larger than the source, the tool leaves the size alone and tells you, rather than inventing pixels.' },
+      { q: 'Will resizing make my image lossy?', a: 'PNG output is lossless and keeps transparency. JPEG and WebP re-encode, so they are lossy at any quality below 100% — unavoidable when pixels are resampled.' },
+      { q: 'Can it open HEIC photos from an iPhone?', a: 'Only in browsers that have a HEIC decoder, which in practice means Safari. Desktop Chrome and Firefox cannot decode HEIC at all; the tool names the file it could not read rather than failing quietly.' },
+      { q: 'Is there a size limit?', a: 'A browser canvas cannot go past 16384 pixels on a side, and very high pixel counts run the tab out of memory, so images beyond that are refused up front with the reason.' },
+      { q: 'Which formats can it write?', a: 'JPEG, PNG and WebP everywhere. AVIF is offered only when the browser can genuinely write it — Chrome accepts the request and silently hands back a PNG, so the tool asks the browser with a test encode first and checks the result.' },
+    ],
+  },
   '404': {
     title: 'Page Not Found - Paimon Tools',
     description: 'The page you are looking for does not exist. Browse our free JSON, CSV and Excel conversion tools, code playground, and developer utilities.',
@@ -1603,6 +1674,7 @@ export function noscriptBodyFor(toolId) {
         <li><a href="${SITE_URL}/combine-files/">Combine Files</a> - merge multiple CSV &amp; Excel files</li>
         <li><a href="${SITE_URL}/diff-tool/">Diff Tool</a> - compare two texts side by side</li>
         <li><a href="${SITE_URL}/video-slice/">Video Slicer</a> - losslessly trim and cut MP4 videos</li>
+        <li><a href="${SITE_URL}/image-resize/">Image Resizer</a> - resize a photo by megapixels or exact width</li>
         <li><a href="${SITE_URL}/postgres-explain/">PostgreSQL EXPLAIN Visualizer</a> - visualize query plans</li>
         <li><a href="${SITE_URL}/code/">Code Playground</a> - run JavaScript, Python &amp; HTML</li>
       </ul>
