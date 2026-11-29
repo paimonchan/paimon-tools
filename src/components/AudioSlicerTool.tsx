@@ -390,15 +390,18 @@ export default function AudioSlicerTool() {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas || typeof ResizeObserver === 'undefined') return
-    let raf = 0
-    const ro = new ResizeObserver(() => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => drawRef.current())
-    })
+    // Redraw synchronously: the observer already fires at most once per frame,
+    // and a draw is a few hundred fillRects. Deferring through rAF would also
+    // skip the redraw entirely in a background tab.
+    const redraw = () => drawRef.current()
+    const ro = new ResizeObserver(redraw)
     ro.observe(canvas)
+    // The observer covers layout changes inside the element; a window resize is
+    // the case that actually bites, and one of the two always fires.
+    window.addEventListener('resize', redraw)
     return () => {
-      cancelAnimationFrame(raf)
       ro.disconnect()
+      window.removeEventListener('resize', redraw)
     }
   }, [file])
 
