@@ -224,6 +224,25 @@ export function copyModeHint(sourceCodec: string | null): string {
   return `None of the audio is re-encoded, so the cut snaps to a ${g.toFixed(0)} ms frame boundary. Everything else is bit-identical.`
 }
 
+/**
+ * Parse a typed time. Accepts bare seconds ("90", "12.5"), M:SS ("1:30") and
+ * H:MM:SS ("1:02:03.5"), with a comma as the decimal mark too, and tolerates a
+ * loose seconds field ("1:75" is 2:15). Returns null when it is not a time.
+ */
+export function parseClock(text: string): number | null {
+  const t = text.trim().replace(',', '.')
+  if (!t) return null
+  const parts = t.split(':')
+  if (parts.length > 3) return null
+  let total = 0
+  for (const part of parts) {
+    const p = part.trim()
+    if (!/^\d+(\.\d*)?$/.test(p)) return null
+    total = total * 60 + Number(p)
+  }
+  return Number.isFinite(total) ? total : null
+}
+
 // ── Filenames ──────────────────────────────────────────────────────────────
 
 /** Strip a trailing media extension: `track.mp3` → `track`. */

@@ -16,6 +16,7 @@ import {
   isLosslessCodec,
   makeAudioPartFilename,
   makeAudioSliceFilename,
+  parseClock,
   planCut,
   sameAsSource,
   splitAccuracyHint,
@@ -104,6 +105,14 @@ export default function AudioSlicerTool() {
   const [dragging, setDragging] = useState(false)
   const [dragSr, setDragSr] = useState<'start' | 'end' | null>(null)
 
+  // The time fields are free-typed. `draft` holds exactly what was typed while
+  // the field is focused, so a half-finished "1:3" is not parsed, clamped and
+  // echoed back under the user's cursor; it is committed on blur or Enter.
+  const [draft, setDraft] = useState<{ which: 'start' | 'end'; text: string } | null>(null)
+  const [rangeNote, setRangeNote] = useState<string | null>(null)
+  const skipCommit = useRef(false)
+  const downRef = useRef<{ x: number; t: number } | null>(null)
+
   // Object URLs must not outlive the component.
   const urlsRef = useRef<string[]>([])
   urlsRef.current = [...(url ? [url] : []), ...results.map((r) => r.url)]
@@ -115,6 +124,52 @@ export default function AudioSlicerTool() {
   )
 
   const duration = info?.duration ?? 0
+
+  // One place clamps the range, so every control agrees: the slider, the typed
+  // field, the transport buttons and the preset. A cut can never end up
+  // inverted, which is what silently disabled the Cut button before.
+  const applyStart = useCallback(
+    (v: number) => {
+      if (!duration) return
+      setStart(Math.max(0, Math.min(v, end - 0.01)))
+    },
+    [duration, end],
+  )
+  const applyEnd = useCallback(
+    (v: number) => {
+      if (!duration) return
+      setEnd(Math.min(duration, Math.max(v, start + 0.01)))
+    },
+    [duration, start],
+  )
+  const commitTime = useCallback(
+    (which: 'start' | 'end', text: string) => {
+      setDraft(null)
+      const parsed = parseClock(text)
+      if (parsed == null) {
+        setRangeNote(
+          text.trim()
+            ? `"${text.trim()}" is not a time — type seconds (90), 1:30 or 1:02:03`
+            : null,
+        )
+        return
+      }
+      const eff =
+        which === 'start'
+          ? Math.max(0, Math.min(parsed, end - 0.01))
+          : Math.min(duration, Math.max(parsed, start + 0.01))
+      if (which === 'start') setStart(eff)
+      else setEnd(eff)
+      setRangeNote(
+        Math.abs(eff - parsed) < 0.0005
+          ? null
+          : parsed > duration
+            ? `${formatClock(parsed)} is past the end of the file — set to ${formatClock(eff)}`
+            : `${formatClock(parsed)} → ${formatClock(eff)} (A has to stay before B)`,
+      )
+    },
+    [duration, start, end],
+  )
   const format = useMemo(
     () => EXPLICIT_FORMATS.find((f) => f.id === formatId) ?? sameAsSource(info?.codec ?? null, info?.ext ?? 'bin'),
     [formatId, info],
@@ -157,6 +212,18 @@ export default function AudioSlicerTool() {
       setError(null)
       setStatus('idle')
       setProcuring(true)
+      // A new file means a new timeline: a playhead left over from the last one
+      // would draw a line at a time this file never had, and a running
+      // animation frame would keep ticking against a paused element.
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
+      rafRef.current = null
+      audioRef.current?.pause()
+      setPlaying(false)
+      setPlayhead(0)
+      setStart(0)
+      setEnd(0)
+      setDraft(null)
+      setRangeNote(null)
 
       // Waveform first: it is wasm-free and gives the user something to look at
       // while ffmpeg (if it is needed at all) is being fetched. The length comes
@@ -207,6 +274,13 @@ export default function AudioSlicerTool() {
     setProgress(0)
     setDurationMs(null)
     setPlaying(false)
+    if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
+    rafRef.current = null
+    setPlayhead(0)
+    setStart(0)
+    setEnd(0)
+    setDraft(null)
+    setRangeNote(null)
   }, [url])
 
   const onDrop = (e: DragEvent) => {
@@ -296,7 +370,7 @@ export default function AudioSlicerTool() {
     ctx.fillRect(x0 - 1, 0, 2, h)
     ctx.fillRect(x1 - 1, 0, 2, h)
 
-    // Playhead, only while it is inside the selection
+    // Playhead: wherever it is, so a seek outside the range is still visible
     if (playhead > 0 && duration) {
       const px = (Math.min(playhead, duration) / duration) * w
       ctx.fillStyle = 'rgba(255,255,255,0.85)'
@@ -307,6 +381,26 @@ export default function AudioSlicerTool() {
   useEffect(() => {
     drawWave()
   }, [drawWave])
+
+  // The bitmap is sized from clientWidth, so a layout change (window resize,
+  // sidebar toggle, zoom) leaves a stretched, misaligned waveform behind unless
+  // it is redrawn. One observer, coalesced through a frame.
+  const drawRef = useRef(drawWave)
+  drawRef.current = drawWave
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || typeof ResizeObserver === 'undefined') return
+    let raf = 0
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => drawRef.current())
+    })
+    ro.observe(canvas)
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+    }
+  }, [file])
 
   const timeFromX = useCallback(
     (clientX: number) => {
@@ -334,20 +428,33 @@ export default function AudioSlicerTool() {
     if (nearStart) setDragSr('start')
     else if (nearEnd) setDragSr('end')
     else {
-      setStart(t)
-      setEnd(t)
-      setDragSr('end')
+      // A plain click seeks. A new range only starts once the pointer moves,
+      // so "click to seek" no longer wipes the selection.
+      downRef.current = { x: e.clientX, t }
+      setDragSr(null)
     }
   }
 
   const onCanvasMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
-    if (!dragSr) return
+    if (dragSr) {
+      const t = timeFromX(e.clientX)
+      if (dragSr === 'start') applyStart(Math.min(t, end - 0.01))
+      else applyEnd(Math.max(t, start + 0.01))
+      return
+    }
+    const down = downRef.current
+    if (!down || Math.abs(e.clientX - down.x) < 4) return
     const t = timeFromX(e.clientX)
-    if (dragSr === 'start') setStart(Math.min(t, end - 0.01))
-    else setEnd(Math.max(t, start + 0.01))
+    applyStart(Math.min(down.t, t))
+    applyEnd(Math.max(down.t, t))
+    setDragSr('end')
+    downRef.current = null
   }
 
-  const onCanvasUp = () => setDragSr(null)
+  const onCanvasUp = () => {
+    downRef.current = null
+    setDragSr(null)
+  }
 
   // ── Cut ────────────────────────────────────────────────
   const runTrim = async () => {
@@ -564,25 +671,21 @@ export default function AudioSlicerTool() {
                   {playing ? 'Pause' : 'Play selection'}
                 </button>
                 <button
-                  onClick={() => {
-                    setStart(playhead)
-                  }}
+                  onClick={() => applyStart(playhead)}
                   className="rounded-md border border-ink-700 px-2.5 py-1 text-[11px] text-ink-300 transition-colors hover:text-honey-300"
                 >
                   Set A here
                 </button>
                 <button
-                  onClick={() => {
-                    setEnd(playhead)
-                  }}
+                  onClick={() => applyEnd(playhead)}
                   className="rounded-md border border-ink-700 px-2.5 py-1 text-[11px] text-ink-300 transition-colors hover:text-honey-300"
                 >
                   Set B here
                 </button>
                 <button
                   onClick={() => {
-                    setStart(0)
-                    setEnd(duration)
+                    applyStart(0)
+                    applyEnd(duration)
                   }}
                   className="rounded-md border border-ink-700 px-2.5 py-1 text-[11px] text-ink-400 transition-colors hover:text-honey-300"
                 >
@@ -704,11 +807,7 @@ export default function AudioSlicerTool() {
                   const isStart = which === 'start'
                   const value = isStart ? start : end
                   const label = isStart ? 'A' : 'B'
-                  const set = (v: number) => {
-                    const clamped = Math.min(duration, Math.max(0, v))
-                    if (isStart) setStart(Math.min(clamped, end - 0.01))
-                    else setEnd(Math.max(clamped, start + 0.01))
-                  }
+                  const set = isStart ? applyStart : applyEnd
                   return (
                     <div key={which} className="mt-1 flex items-center gap-2">
                       <span className="w-4 text-center text-[11px] font-700 text-honey-400">{label}</span>
@@ -724,10 +823,24 @@ export default function AudioSlicerTool() {
                       />
                       <input
                         type="text"
-                        value={formatClock(value)}
-                        onChange={(e) => {
-                          const m = e.target.value.match(/^(\d+):(\d+(?:\.\d+)?)$/)
-                          if (m) set(Number(m[1]) * 60 + Number(m[2]))
+                        inputMode="decimal"
+                        value={draft && draft.which === which ? draft.text : formatClock(value)}
+                        onFocus={() => setDraft({ which, text: formatClock(value) })}
+                        onChange={(e) => setDraft({ which, text: e.target.value })}
+                        onBlur={(e) => {
+                          if (skipCommit.current) {
+                            skipCommit.current = false
+                            setDraft(null)
+                            return
+                          }
+                          commitTime(which, e.target.value)
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') e.currentTarget.blur()
+                          else if (e.key === 'Escape') {
+                            skipCommit.current = true
+                            e.currentTarget.blur()
+                          }
                         }}
                         className="w-24 rounded border border-ink-700 bg-ink-900 px-1.5 py-0.5 text-center font-mono text-[11px] text-ink-200 focus:border-honey-500/60 focus:outline-none"
                         aria-label={isStart ? 'Start time text' : 'End time text'}
@@ -735,6 +848,8 @@ export default function AudioSlicerTool() {
                     </div>
                   )
                 })}
+
+                {rangeNote && <p className="mt-1 text-[10px] text-amber-400">{rangeNote}</p>}
 
                 {/* Cut mode: the honest fork */}
                 <div className="mt-3 flex items-start gap-2">
