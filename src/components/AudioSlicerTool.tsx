@@ -799,6 +799,19 @@ export default function AudioSlicerTool() {
               </div>
             ) : (
               <div className="rounded-lg border border-ink-800 bg-ink-900/40 p-3">
+                <div className="mb-2 flex items-center gap-1 rounded-md border border-ink-800 bg-ink-950/60 p-0.5 text-[11px]">
+                  {(['copy', 'exact'] as const).map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => setCutMode(m)}
+                      className={`flex-1 rounded px-2 py-1 transition-colors ${
+                        cutMode === m ? 'bg-honey-500/15 text-honey-300' : 'text-ink-400 hover:text-ink-200'
+                      }`}
+                    >
+                      {m === 'copy' ? 'Lossless cut' : 'Exact cut'}
+                    </button>
+                  ))}
+                </div>
                 <div className="mb-2 flex items-center justify-between text-[11px] text-ink-500">
                   <span>Split into equal parts</span>
                   <span className="font-mono text-ink-400">
