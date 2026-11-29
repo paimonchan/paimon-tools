@@ -138,7 +138,7 @@ export async function trimVideo(
   start: number,
   end: number,
   onProgress?: (progress: number) => void,
-  onPhase?: (phase: TrimPhase) => void,
+  onPhase?: (phase: TrimPhase) => void
 ): Promise<TrimResult> {
   const started = performance.now()
   onPhase?.('loading')
@@ -201,7 +201,7 @@ function formatTime(seconds: number): string {
 // ── Video Merger (multi-file lossless concat) ──────────────────────────────
 
 import { sanitizeFsName } from '../engine/video-merge'
-import type { VideoSpec } from '../engine/video-merge'
+import type { MergeMode, MergePlan, VideoSpec } from '../engine/video-merge'
 
 export interface MergeResult {
   blob: Blob
@@ -209,7 +209,7 @@ export interface MergeResult {
   durationMs: number
 }
 
-export type MergePhase = 'loading' | 'probing' | 'writing' | 'concatenating'
+export type MergePhase = 'loading' | 'probing' | 'writing' | 'normalizing' | 'concatenating'
 
 /**
  * Probe a file's full stream spec via ffmpeg `-i` (no output). Parses the
@@ -219,11 +219,7 @@ export type MergePhase = 'loading' | 'probing' | 'writing' | 'concatenating'
  *
  * NOTE: this loads the ffmpeg core (the ~30MB wasm) if not already cached.
  */
-async function probeSpec(
-  ffmpeg: FFmpeg,
-  file: File,
-  fsName: string,
-): Promise<VideoSpec | null> {
+async function probeSpec(ffmpeg: FFmpeg, file: File, fsName: string): Promise<VideoSpec | null> {
   await ffmpeg.deleteFile(fsName).catch(() => {})
   await ffmpeg.writeFile(fsName, await fetchFile(file))
 
@@ -282,7 +278,7 @@ async function probeSpec(
   // Channel value is either a number ("2 channels") or a layout word ("stereo"/"mono").
   const channelVal = channelMatch?.[1]?.toLowerCase()
   const channels =
-    channelVal == null || /^\d+$/.test(channelVal) === false && channelVal !== 'mono'
+    channelVal == null || (/^\d+$/.test(channelVal) === false && channelVal !== 'mono')
       ? 2
       : channelVal === 'mono'
         ? 1
@@ -320,7 +316,7 @@ function parseFps(raw: string | undefined): [number, number] {
  */
 export async function probeMergeSpecs(
   files: File[],
-  onPhase?: (phase: MergePhase) => void,
+  onPhase?: (phase: MergePhase) => void
 ): Promise<(VideoSpec | null)[]> {
   const ffmpeg = await getFFmpeg()
   onPhase?.('probing')
@@ -334,9 +330,17 @@ export async function probeMergeSpecs(
 }
 
 /**
- * Losslessly concatenate videos that have already been confirmed compatible
- * (same spec). Builds a concat list in the FFmpeg memfs and runs
- * `-f concat -safe 0 -i list.txt -c copy -fflags +genpts`.
+ * Concatenate videos. Two modes, chosen by the caller's plan:
+ *
+ *  - `lossless`: every input is stream-copied — identical packets, no decode,
+ *    no generation loss. Requires matching specs.
+ *  - `reencode`: clips whose spec differs from the FIRST one are re-encoded to
+ *    match it first (the plan holds the filters and args), then everything is
+ *    stream-copied. Clips that already matched still cost nothing.
+ *
+ * RAM hygiene matters here: a re-encoded clip's ORIGINAL is deleted from the
+ * wasm FS the moment its replacement exists, so a big merge never holds two
+ * copies of the same clip at once.
  *
  * Assumes the caller has already called `probeMergeSpecs` (so the core is
  * loaded) — this function refuses to start unless files are non-empty.
@@ -345,41 +349,72 @@ export async function mergeVideos(
   files: { file: File; fsName: string }[],
   onProgress?: (progress: number) => void,
   onPhase?: (phase: MergePhase) => void,
+  opts: { mode?: MergeMode; plan?: MergePlan } = {}
 ): Promise<MergeResult> {
   if (files.length === 0) {
     throw new Error('No files to merge.')
   }
+  const mode = opts.mode ?? 'lossless'
+  const steps = opts.plan?.steps ?? []
+  /** one unit per re-encode, plus one for the final concat */
+  const units = steps.filter((s) => s.needed).length + 1
+  let unitsDone = 0
+
   const started = performance.now()
   onPhase?.('loading')
   const ffmpeg = await getFFmpeg()
   onPhase?.('writing')
 
-  const inputNames: string[] = []
+  const written: string[] = []
+  const finalNames: string[] = []
 
   const progressCb: ProgressEventCallback = ({ progress: p }) => {
-    onProgress?.(Math.min(1, Math.max(0, p)))
+    const clamped = Math.min(1, Math.max(0, p))
+    onProgress?.(Math.min(1, (unitsDone + clamped) / units))
   }
   if (onProgress) ffmpeg.on('progress', progressCb)
 
   try {
-    // 1. Write every file into the memfs (safe, flat, ASCII names).
-    for (const f of files) {
+    // 1. Write each file in. Re-encode the ones the plan flags, then delete the
+    //    original immediately — only one copy of that clip stays in the FS.
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i]
       await ffmpeg.writeFile(f.fsName, await fetchFile(f.file))
-      inputNames.push(f.fsName)
+      written.push(f.fsName)
+
+      const step = steps[i]
+      if (mode === 'reencode' && step?.needed) {
+        onPhase?.('normalizing')
+        const outName = `norm_${f.fsName}`
+        await ffmpeg.exec(['-i', f.fsName, ...step.args, outName])
+        written.push(outName)
+        await ffmpeg.deleteFile(f.fsName).catch(() => {})
+        finalNames.push(outName)
+        unitsDone++
+        onProgress?.(unitsDone / units)
+      } else {
+        finalNames.push(f.fsName)
+      }
     }
 
     // 2. Build the concat list (single-quoted file paths, one per line).
-    const listBody = inputNames.map((n) => `file '${n}'`).join('\n') + '\n'
+    const listBody = finalNames.map((n) => `file '${n}'`).join('\n') + '\n'
     await ffmpeg.writeFile('concat_list.txt', new TextEncoder().encode(listBody))
 
-    // 3. Lossless concat: stream-copy, regenerate pts for continuity.
+    // 3. Concat: stream-copy, regenerate pts for continuity. Every clip is the
+    //    same stream by now, so no packet is touched here.
     onPhase?.('concatenating')
     await ffmpeg.exec([
-      '-f', 'concat',
-      '-safe', '0',
-      '-i', 'concat_list.txt',
-      '-c', 'copy',
-      '-fflags', '+genpts',
+      '-f',
+      'concat',
+      '-safe',
+      '0',
+      '-i',
+      'concat_list.txt',
+      '-c',
+      'copy',
+      '-fflags',
+      '+genpts',
       'output.mp4',
     ])
 
@@ -394,16 +429,11 @@ export async function mergeVideos(
     }
   } finally {
     if (onProgress) ffmpeg.off('progress', progressCb)
-    // Clean the memfs after (success or failure) so RAM doesn't leak.
-    await Promise.all(
-      [...inputNames, 'concat_list.txt', 'output.mp4'].map((n) =>
-        ffmpeg.deleteFile(n).catch(() => {}),
-      ),
-    )
+    // Clean the memfs after (success or failure) so RAM doesn't leak. Deleting
+    // a name that was already removed is a no-op.
+    await Promise.all([...written, 'concat_list.txt', 'output.mp4'].map((n) => ffmpeg.deleteFile(n).catch(() => {})))
   }
 }
-
-
 
 // ── Video Audio Extractor ───────────────────────────────────────────────
 
@@ -439,10 +469,7 @@ export interface ExtractAudioOptions {
  * `-vn` drops the video stream. Loads the ffmpeg core lazily if not already
  * cached (the ~30MB wasm is only fetched when extraction is requested).
  */
-export async function extractAudio(
-  file: File,
-  opts: ExtractAudioOptions,
-): Promise<ExtractAudioResult> {
+export async function extractAudio(file: File, opts: ExtractAudioOptions): Promise<ExtractAudioResult> {
   const { onProgress, onPhase, mode, codec, bitrateK, container, ext } = opts
   const started = performance.now()
   onPhase?.('loading')
@@ -483,9 +510,7 @@ export async function extractAudio(
     }
   } finally {
     if (onProgress) ffmpeg.off('progress', progressCb)
-    await Promise.all(
-      [fsName, outName].map((n) => ffmpeg.deleteFile(n).catch(() => {})),
-    )
+    await Promise.all([fsName, outName].map((n) => ffmpeg.deleteFile(n).catch(() => {})))
   }
 }
 
@@ -511,10 +536,7 @@ export interface MuxInput {
  * (lowercased) or null when it has no audio stream. `-i` with no output makes
  * ffmpeg error out, but its stderr lists the streams — that's what we parse.
  */
-async function probeAudioCodecFromMemfs(
-  ffmpeg: FFmpeg,
-  fsName: string,
-): Promise<string | null> {
+async function probeAudioCodecFromMemfs(ffmpeg: FFmpeg, fsName: string): Promise<string | null> {
   const logLines: string[] = []
   const onLog = ({ type, message }: { type: string; message: string }) => {
     if (type === 'stderr' && message) logLines.push(message)
@@ -578,17 +600,9 @@ export async function muxAudioToVideo(
     newVolume?: number
     onProgress?: (progress: number) => void
     onPhase?: (phase: MuxPhase) => void
-  },
+  }
 ): Promise<MuxResult> {
-  const {
-    onProgress,
-    onPhase,
-    mode,
-    aacBitrateK,
-    layout = 'replace',
-    originalVolume = 1,
-    newVolume = 0.5,
-  } = opts
+  const { onProgress, onPhase, mode, aacBitrateK, layout = 'replace', originalVolume = 1, newVolume = 0.5 } = opts
   const started = performance.now()
   onPhase?.('loading')
   const ffmpeg = await getFFmpeg()
@@ -620,21 +634,23 @@ export async function muxAudioToVideo(
         // Blend original + incoming. normalize=0 keeps the chosen levels honest
         // (amix would otherwise divide by the input count).
         args = [
-          '-i', vName, '-i', aName,
+          '-i',
+          vName,
+          '-i',
+          aName,
           '-filter_complex',
           `[0:a]volume=${clamp01(originalVolume)}[a0];` +
             `[1:a]volume=${newVol}[a1];` +
             `[a0][a1]amix=inputs=2:duration=shortest:dropout_transition=0:normalize=0[a]`,
-          '-map', '0:v', '-map', '[a]',
+          '-map',
+          '0:v',
+          '-map',
+          '[a]',
         ]
         mixedOriginalAudio = true
       } else {
         // No audio in the video — just add the incoming track at the chosen volume.
-        args = [
-          '-i', vName, '-i', aName,
-          '-filter_complex', `[1:a]volume=${newVol}[a]`,
-          '-map', '0:v', '-map', '[a]',
-        ]
+        args = ['-i', vName, '-i', aName, '-filter_complex', `[1:a]volume=${newVol}[a]`, '-map', '0:v', '-map', '[a]']
       }
       args.push('-c:v', 'copy', '-c:a', 'aac')
       if (aacBitrateK) args.push('-b:a', `${aacBitrateK}k`)
@@ -664,9 +680,7 @@ export async function muxAudioToVideo(
     }
   } finally {
     if (onProgress) ffmpeg.off('progress', progressCb)
-    await Promise.all(
-      [vName, aName, outName].map((n) => ffmpeg.deleteFile(n).catch(() => {})),
-    )
+    await Promise.all([vName, aName, outName].map((n) => ffmpeg.deleteFile(n).catch(() => {})))
   }
 }
 
@@ -724,7 +738,7 @@ export async function muteVideo(
   opts: {
     onProgress?: (progress: number) => void
     onPhase?: (phase: MutePhase) => void
-  } = {},
+  } = {}
 ): Promise<MuteResult> {
   const { onProgress, onPhase } = opts
   const started = performance.now()
@@ -754,9 +768,7 @@ export async function muteVideo(
     }
   } finally {
     if (onProgress) ffmpeg.off('progress', progressCb)
-    await Promise.all(
-      [fsName, outName].map((n) => ffmpeg.deleteFile(n).catch(() => {})),
-    )
+    await Promise.all([fsName, outName].map((n) => ffmpeg.deleteFile(n).catch(() => {})))
   }
 }
 
@@ -800,7 +812,7 @@ export async function resizeVideo(
     crf: number
     onProgress?: (progress: number) => void
     onPhase?: (phase: ResizePhase) => void
-  },
+  }
 ): Promise<ResizeResult> {
   const { width, height, preset, crf, onProgress, onPhase } = opts
   const started = performance.now()
@@ -907,7 +919,7 @@ export async function reduceFps(
     targetFps: number
     onProgress?: (progress: number) => void
     onPhase?: (phase: FpsPhase) => void
-  },
+  }
 ): Promise<FpsResult> {
   const { targetFps, onProgress, onPhase } = opts
   const started = performance.now()
@@ -1054,7 +1066,7 @@ export async function inspectAudio(file: File): Promise<{ duration: number; size
  */
 export async function composeImageToCanvas(
   image: File,
-  opts: { width: number; height: number; fit: 'fit' | 'fill'; background?: string },
+  opts: { width: number; height: number; fit: 'fit' | 'fill'; background?: string }
 ): Promise<ComposedImage> {
   const { width, height, fit, background = '#000000' } = opts
   const bitmap = await createImageBitmap(image, { imageOrientation: 'from-image' })
@@ -1076,9 +1088,7 @@ export async function composeImageToCanvas(
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(bitmap, plan.sx, plan.sy, plan.sw, plan.sh, plan.dx, plan.dy, plan.dw, plan.dh)
 
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/png'),
-    )
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
     if (!blob) throw new Error('Could not export the prepared image.')
 
     return {
@@ -1109,19 +1119,17 @@ export async function composeImageToCanvas(
  *   `-shortest`. At low frame rates `-shortest` produced a 44s file from a 30s
  *   track; an explicit duration came out exact with 0.00s drift.
  */
-export async function makeImageVideo(
-  opts: {
-    image: File
-    audio: File
-    audioDurationSec: number
-    width: number
-    height: number
-    fit: 'fit' | 'fill'
-    fps: number
-    onProgress?: (progress: number) => void
-    onPhase?: (phase: ImageVideoPhase) => void
-  },
-): Promise<{
+export async function makeImageVideo(opts: {
+  image: File
+  audio: File
+  audioDurationSec: number
+  width: number
+  height: number
+  fit: 'fit' | 'fill'
+  fps: number
+  onProgress?: (progress: number) => void
+  onPhase?: (phase: ImageVideoPhase) => void
+}): Promise<{
   blob: Blob
   size: number
   durationMs: number
@@ -1129,17 +1137,7 @@ export async function makeImageVideo(
   sourceWidth: number
   sourceHeight: number
 }> {
-  const {
-    image,
-    audio,
-    audioDurationSec,
-    width,
-    height,
-    fit,
-    fps,
-    onProgress,
-    onPhase,
-  } = opts
+  const { image, audio, audioDurationSec, width, height, fit, fps, onProgress, onPhase } = opts
   const started = performance.now()
 
   onPhase?.('image')
@@ -1226,9 +1224,7 @@ export async function makeImageVideo(
     }
   } finally {
     if (onProgress) ffmpeg.off('progress', progressCb)
-    await Promise.all(
-      [frameName, audioName, outName].map((n) => ffmpeg.deleteFile(n).catch(() => {})),
-    )
+    await Promise.all([frameName, audioName, outName].map((n) => ffmpeg.deleteFile(n).catch(() => {})))
   }
 }
 
@@ -1294,16 +1290,7 @@ export async function buildMusicVideo(opts: {
   onProgress?: (progress: number) => void
   onPhase?: (phase: MusicVideoPhase) => void
 }): Promise<{ blob: Blob; size: number; durationMs: number; trackCount: number }> {
-  const {
-    cover,
-    tracks,
-    chapters,
-    audioBitrateK,
-    title,
-    loopCount,
-    onProgress,
-    onPhase,
-  } = opts
+  const { cover, tracks, chapters, audioBitrateK, title, loopCount, onProgress, onPhase } = opts
   const started = performance.now()
   const totalSec = tracks.reduce((sum, t) => sum + t.durationSec, 0)
 
@@ -1311,9 +1298,7 @@ export async function buildMusicVideo(opts: {
   const ffmpeg = await getFFmpeg()
 
   const coverName = `mv_cover.${safeAudioExtension(cover)}`
-  const trackNames = tracks.map(
-    (t, i) => `mv_aud_${String(i + 1).padStart(2, '0')}.${safeAudioExtension(t.file)}`,
-  )
+  const trackNames = tracks.map((t, i) => `mv_aud_${String(i + 1).padStart(2, '0')}.${safeAudioExtension(t.file)}`)
   const metaName = 'mv_chapters.ffmeta'
   const outName = 'mv_out.mp4'
 
@@ -1342,8 +1327,7 @@ export async function buildMusicVideo(opts: {
 
     // Normalise every track to one rate/layout so the concat filter accepts them.
     const normalised = trackNames.map(
-      (_, i) =>
-        `[${i + 1}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo[x${i}]`,
+      (_, i) => `[${i + 1}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo[x${i}]`
     )
     const labels = trackNames.map((_, i) => `[x${i}]`).join('')
     const filter = `${normalised.join(';')};${labels}concat=n=${trackNames.length}:v=0:a=1[a]`
@@ -1509,7 +1493,7 @@ export async function compressVideo(
     direction: 'down' | 'up'
     onProgress?: (progress: number) => void
     onPhase?: (phase: CompressPhase) => void
-  },
+  }
 ): Promise<CompressResult> {
   const started = performance.now()
   opts.onPhase?.('loading')
@@ -1546,22 +1530,36 @@ export async function compressVideo(
     // is asking for.
     const videoArgs = up
       ? [
-          '-c:v', 'libx264',
-          '-preset', 'veryfast',
-          '-b:v', `${opts.videoKbps}k`,
-          '-minrate', `${opts.videoKbps}k`,
-          '-maxrate', `${opts.videoKbps}k`,
-          '-bufsize', `${opts.videoKbps * 2}k`,
-          '-x264-params', 'nal-hrd=cbr:force-cfr=1',
-          '-pix_fmt', 'yuv420p',
+          '-c:v',
+          'libx264',
+          '-preset',
+          'veryfast',
+          '-b:v',
+          `${opts.videoKbps}k`,
+          '-minrate',
+          `${opts.videoKbps}k`,
+          '-maxrate',
+          `${opts.videoKbps}k`,
+          '-bufsize',
+          `${opts.videoKbps * 2}k`,
+          '-x264-params',
+          'nal-hrd=cbr:force-cfr=1',
+          '-pix_fmt',
+          'yuv420p',
         ]
       : [
-          '-c:v', 'libx264',
-          '-preset', 'veryfast',
-          '-b:v', `${opts.videoKbps}k`,
-          '-maxrate', `${opts.videoKbps}k`,
-          '-bufsize', `${opts.videoKbps * 2}k`,
-          '-pix_fmt', 'yuv420p',
+          '-c:v',
+          'libx264',
+          '-preset',
+          'veryfast',
+          '-b:v',
+          `${opts.videoKbps}k`,
+          '-maxrate',
+          `${opts.videoKbps}k`,
+          '-bufsize',
+          `${opts.videoKbps * 2}k`,
+          '-pix_fmt',
+          'yuv420p',
         ]
     const audioArgs =
       opts.audioMode === 'copy'
@@ -1572,29 +1570,39 @@ export async function compressVideo(
 
     if (up) {
       opts.onPhase?.('encoding')
-      await ffmpeg.exec([
-        '-i', fsName, ...videoArgs,
-        ...audioArgs,
-        '-movflags', '+faststart',
-        '-y', outName,
-      ])
+      await ffmpeg.exec(['-i', fsName, ...videoArgs, ...audioArgs, '-movflags', '+faststart', '-y', outName])
     } else {
       opts.onPhase?.('pass1')
       pass = 1
       await ffmpeg.exec([
-        '-i', fsName, ...videoArgs,
-        '-pass', '1', '-passlogfile', logName,
-        '-an', '-f', 'null', '/dev/null',
+        '-i',
+        fsName,
+        ...videoArgs,
+        '-pass',
+        '1',
+        '-passlogfile',
+        logName,
+        '-an',
+        '-f',
+        'null',
+        '/dev/null',
       ])
 
       opts.onPhase?.('pass2')
       pass = 2
       await ffmpeg.exec([
-        '-i', fsName, ...videoArgs,
-        '-pass', '2', '-passlogfile', logName,
+        '-i',
+        fsName,
+        ...videoArgs,
+        '-pass',
+        '2',
+        '-passlogfile',
+        logName,
         ...audioArgs,
-        '-movflags', '+faststart',
-        '-y', outName,
+        '-movflags',
+        '+faststart',
+        '-y',
+        outName,
       ])
     }
 
@@ -1647,10 +1655,7 @@ export type DeepReadPhase = 'loading' | 'reading'
  * removed afterwards, success or failure, so the file's bytes don't linger in
  * RAM. Parsing lives in engine/video-metadata.ts.
  */
-export async function readVideoLog(
-  file: File,
-  onPhase?: (phase: DeepReadPhase) => void,
-): Promise<string> {
+export async function readVideoLog(file: File, onPhase?: (phase: DeepReadPhase) => void): Promise<string> {
   onPhase?.('loading')
   const ffmpeg = await getFFmpeg()
   const fsName = sanitizeFsName(file.name, 0)
@@ -1678,8 +1683,6 @@ export async function readVideoLog(
 
   return logLines.join('\n')
 }
-
-
 
 /**
  * Keyframe times, straight from the decoder's own report.
@@ -1735,7 +1738,6 @@ function chooseEvenCuts(keyframes: number[], duration: number, parts: number): n
 }
 
 // ── Split into N parts (lossless, join-ready) ──────────────────────────────
-
 
 export type SplitPhase = 'loading' | 'segmenting' | 'finalising'
 
@@ -1806,10 +1808,7 @@ export async function splitVideo(opts: {
     const snapped = chooseEvenCuts(keyframes, duration, parts)
     // The segmenter cuts at the first keyframe at or after the time it is
     // given, so aim just before the chosen one to land on it.
-    const cuts =
-      snapped.length > 0
-        ? snapped.map((k) => Math.max(0.02, k - 0.02))
-        : splitCutTimes(duration, parts)
+    const cuts = snapped.length > 0 ? snapped.map((k) => Math.max(0.02, k - 0.02)) : splitCutTimes(duration, parts)
     if (cuts.length === 0) throw new Error('This video is too short to split.')
 
     onPhase?.('segmenting')

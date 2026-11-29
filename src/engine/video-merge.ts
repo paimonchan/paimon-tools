@@ -216,8 +216,268 @@ export function sanitizeFsName(original: string, idx: number): string {
  * stays stable across the Merger->Mixer chain). Falls back to `merged.mp4`.
  */
 export function makeMergedFilename(firstInputName: string, count: number): string {
-  const safe = (firstInputName || '').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9._-]+/g, '_').trim()
+  const safe = (firstInputName || '')
+    .replace(/\.[^.]+$/, '')
+    .replace(/[^a-zA-Z0-9._-]+/g, '_')
+    .trim()
   const base = safe || 'merged'
   const suffix = count > 2 ? `-${count}` : ''
   return `${base}-merged${suffix}.mp4`
+}
+
+// ── Two merge modes: copy, or normalise-then-copy ─────────────────────────
+
+/**
+ * How a merge is executed.
+ *
+ *  - `lossless` — every clip is stream-copied. Any spec difference blocks the
+ *    merge, because a copy cannot change a spec. Costs nothing, always exact.
+ *  - `reencode` — clips that differ from the FIRST clip are re-encoded to match
+ *    it, then everything is concatenated with the same stream copy. The clips
+ *    that already match still cost nothing; only the odd ones lose a generation.
+ *
+ * The re-encode mode exists because two clips with different specs are two
+ * different decode configurations, and a player gets exactly one. Verified by
+ * measurement: a copy concat of 3440x1920 + 3456x1920 produced a file whose
+ * container declared the first size while the second clip's frames came out at
+ * the other, some of them failing to decode at all (see DEC-027). Redrawing the
+ * odd side is the only way to make one consistent stream — no shortcut exists.
+ */
+export type MergeMode = 'lossless' | 'reencode'
+
+/** Presets offered for the re-encode leg (measured ~3x apart on 3440x1920). */
+export type ReencodePreset = 'ultrafast' | 'veryfast'
+
+/**
+ * Encoders that exist in the ffmpeg.wasm core, keyed by the codec name the
+ * probe reports (verified against the shipped core: libx264, aac, libmp3lame,
+ * libopus, libvorbis, flac, ac3, eac3, pcm_s16le).
+ *
+ * A codec with no entry here cannot be matched, and the re-encode path must
+ * refuse instead of emitting a stream that won't concatenate.
+ */
+const VIDEO_ENCODER_FOR: Record<string, string> = { h264: 'libx264' }
+const AUDIO_ENCODER_FOR: Record<string, string> = {
+  aac: 'aac',
+  mp3: 'libmp3lame',
+  opus: 'libopus',
+  vorbis: 'libvorbis',
+  flac: 'flac',
+  ac3: 'ac3',
+  eac3: 'eac3',
+}
+
+/** One clip's re-encode decision (what to change, and the args that change it). */
+export interface NormalizeStep {
+  index: number
+  /** true when this clip has to be re-encoded before the concat */
+  needed: boolean
+  /** human reasons, e.g. "resolution 3456×1920 → 3440×1920" */
+  reasons: string[]
+  /** the video filter chain (joined with ',' into -vf) */
+  videoFilters: string[]
+  /** true = the clip's audio already matches the baseline and is stream-copied */
+  audioCopy: boolean
+  /** true = the baseline is silent and this clip's audio is dropped */
+  dropAudio: boolean
+  /** ffmpeg args for the re-encode, input/output names excluded */
+  args: string[]
+}
+
+export interface MergePlan {
+  mode: MergeMode
+  /** true when every clip already matches — nothing to re-encode */
+  allMatch: boolean
+  preset: ReencodePreset
+  steps: NormalizeStep[]
+  /** how many clips will be re-encoded */
+  reencodeCount: number
+  /** non-null = the re-encode path cannot run (the copy path always can) */
+  blocked: string | null
+}
+
+/** Rotation filters that bring a clip's pixels to the baseline's orientation. */
+function rotationFilters(from: number, to: number): string[] {
+  const delta = (((from - to) % 360) + 360) % 360
+  if (delta === 90) return ['transpose=1']
+  if (delta === 180) return ['hflip', 'vflip']
+  if (delta === 270) return ['transpose=2']
+  return []
+}
+
+/** The frame rate to target: the base rate when known, else the average. */
+function fpsFraction(s: VideoSpec): { num: number; den: number } {
+  if ((s.baseFpsNum ?? 0) > 0 && (s.baseFpsDen ?? 0) > 0) {
+    return { num: s.baseFpsNum as number, den: s.baseFpsDen as number }
+  }
+  return { num: s.fpsNum || 30, den: s.fpsDen || 1 }
+}
+
+/**
+ * Work out, per clip, whether a re-encode is needed and exactly what it must
+ * do. In `lossless` mode this only reports `allMatch`; in `reencode` mode it
+ * builds the filter chain and args that make every clip match the first one.
+ */
+export function planMerge(files: MergableFile[], mode: MergeMode, opts: { preset?: ReencodePreset } = {}): MergePlan {
+  const preset: ReencodePreset = opts.preset ?? 'ultrafast'
+  const steps: NormalizeStep[] = files.map((_, i) => ({
+    index: i,
+    needed: false,
+    reasons: [],
+    videoFilters: [],
+    audioCopy: true,
+    dropAudio: false,
+    args: [],
+  }))
+  const plan: MergePlan = { mode, allMatch: true, preset, steps, reencodeCount: 0, blocked: null }
+  if (files.length < 2) return plan
+
+  if (mode === 'lossless') {
+    plan.allMatch = checkCompatibility(files).ok === true
+    return plan
+  }
+
+  const base = files[0].spec
+  const vEnc = VIDEO_ENCODER_FOR[base.videoCodec]
+  if (!vEnc) {
+    plan.blocked =
+      `The first clip is ${base.videoCodec.toUpperCase()} and this tool re-encodes to H.264 only, ` +
+      `so it can't build a matching ${base.videoCodec.toUpperCase()} track. Normalise that clip first.`
+    return plan
+  }
+  if (base.audioCodec && !AUDIO_ENCODER_FOR[base.audioCodec]) {
+    plan.blocked =
+      `The first clip's audio is ${base.audioCodec}, which nothing in this tool can encode. ` +
+      `Normalise that clip first.`
+    return plan
+  }
+  const baseHasAudio = !!base.audioCodec
+  const targetFps = fpsFraction(base)
+
+  for (let i = 1; i < files.length; i++) {
+    const s = files[i].spec
+    const step = steps[i]
+    const filters: string[] = []
+    const reasons: string[] = []
+
+    // 1. Rotation first: it changes which pixels end up where, so it must run
+    //    before the scale into the baseline's frame.
+    const rot = rotationFilters(s.rotation, base.rotation)
+    if (rot.length) {
+      filters.push(...rot)
+      reasons.push(`rotation ${s.rotation}° → ${base.rotation}°`)
+    }
+    if (s.width !== base.width || s.height !== base.height) {
+      filters.push(`scale=${base.width}:${base.height}:flags=bicubic`)
+      reasons.push(`resolution ${s.width}×${s.height} → ${base.width}×${base.height}`)
+    }
+    if (frameRateDiffers(base, s)) {
+      filters.push(`fps=${targetFps.num}/${targetFps.den}`)
+      reasons.push(`frame rate ${frameRateLabel(s)} → ${frameRateLabel(base)} fps`)
+    }
+    if (s.pixFmt !== base.pixFmt) reasons.push(`pixel format ${s.pixFmt} → ${base.pixFmt}`)
+    if (s.videoCodec !== base.videoCodec) reasons.push(`video codec ${s.videoCodec} → ${base.videoCodec}`)
+
+    // 2. Audio: copy only when every audio field matches, otherwise rebuild it
+    //    in the baseline's shape (a half-matching track breaks the concat).
+    const hasAudio = !!s.audioCodec
+    let audioCopy =
+      hasAudio &&
+      baseHasAudio &&
+      s.audioCodec === base.audioCodec &&
+      s.sampleRate === base.sampleRate &&
+      s.channels === base.channels
+    let dropAudio = false
+    if (!baseHasAudio && hasAudio) {
+      dropAudio = true
+      reasons.push('audio dropped (the first clip is silent)')
+    } else if (baseHasAudio && !hasAudio) {
+      plan.blocked =
+        `Clip #${i + 1} has no audio track while the first clip does — this path can't invent ` +
+        `one. Add audio to that clip (or remove it from the first) and try again.`
+      return plan
+    } else if (hasAudio && !audioCopy) {
+      reasons.push(
+        `audio ${s.audioCodec} ${s.sampleRate} Hz ${s.channels}ch → ` +
+          `${base.audioCodec} ${base.sampleRate} Hz ${base.channels}ch`
+      )
+    }
+
+    if (!filters.length && !reasons.length) continue
+
+    const args: string[] = []
+    if (filters.length) args.push('-vf', filters.join(','))
+    args.push('-c:v', vEnc, '-preset', preset, '-crf', '18', '-pix_fmt', base.pixFmt)
+    if (dropAudio) {
+      args.push('-an')
+      audioCopy = false
+    } else if (audioCopy) {
+      args.push('-c:a', 'copy')
+    } else if (baseHasAudio) {
+      args.push('-c:a', AUDIO_ENCODER_FOR[base.audioCodec], '-ar', String(base.sampleRate || 48000))
+      if (base.channels > 0) args.push('-ac', String(base.channels))
+    }
+
+    step.needed = true
+    step.reasons = reasons
+    step.videoFilters = filters
+    step.audioCopy = audioCopy
+    step.dropAudio = dropAudio
+    step.args = args
+    plan.reencodeCount++
+  }
+
+  plan.allMatch = plan.reencodeCount === 0
+  return plan
+}
+
+/**
+ * Rough in-browser memory the merge will need, derived from the input total.
+ *
+ *  - lossless: every input plus the concatenated output sit in the wasm FS at
+ *    once -> 2x.
+ *  - reencode: the same, plus one extra copy per re-encoded clip, plus the
+ *    transient of re-encoding that clip (its source and its result) -> 3x.
+ *
+ * Peak RSS runs about 2.4x the output on top of this (measured; see DEC-015),
+ * so the guard thresholds stay where they are and the number shown is honest.
+ */
+export function mergeMemoryEstimate(totalInputBytes: number, mode: MergeMode): number {
+  return mode === 'reencode' ? totalInputBytes * 3 : totalInputBytes * 2
+}
+
+/**
+ * The same job as a copy-pasteable shell recipe, for clips too big for a tab.
+ * Mirrors exactly what the in-browser path does — normalise the odd clips,
+ * then stream-copy concatenate — with a desktop-friendly preset.
+ */
+export function buildFfmpegRecipe(files: MergableFile[], plan: MergePlan): string {
+  const normalise: string[] = []
+  const names: string[] = []
+
+  files.forEach((f, i) => {
+    const step = plan.steps[i]
+    if (step?.needed) {
+      const out = `${f.name.replace(/\.[^.]+$/, '')}-norm.mp4`
+      const args = step.args
+        .map((a) => (/[\s']/.test(a) ? `"${a}"` : a))
+        .join(' ')
+        .replace('ultrafast', 'fast')
+      normalise.push(`ffmpeg -i "${f.name}" ${args} "${out}"`)
+      names.push(out)
+    } else {
+      names.push(f.name)
+    }
+  })
+
+  const listBody = names.map((n) => `file '${n}'`).join('\\n')
+  const out = makeMergedFilename(files[0]?.name ?? '', files.length)
+
+  return [
+    normalise.length
+      ? `# 1. normalise the clips that differ (only these lose a generation)\n${normalise.join('\n')}`
+      : '# 1. nothing to normalise — every clip already matches',
+    `# 2. merge them without re-encoding\nprintf "${listBody}\\n" > concat_list.txt\n` +
+      `ffmpeg -f concat -safe 0 -i concat_list.txt -c copy -fflags +genpts "${out}"`,
+  ].join('\n\n')
 }

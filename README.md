@@ -75,7 +75,7 @@ commas, and comments are accepted.
 | Tool | What it does |
 |------|--------------|
 | [Video Slicer](https://paimonchan.github.io/paimon-tools/video-slice/) | Trim MP4 losslessly, or split it into N equal parts that join back seamlessly |
-| [Video Merger](https://paimonchan.github.io/paimon-tools/video-merge/) | Merge multiple MP4 videos into one, losslessly |
+| [Video Merger](https://paimonchan.github.io/paimon-tools/video-merge/) | Merge MP4s losslessly, or re-encode the odd clip to match |
 | [Video Audio Extractor](https://paimonchan.github.io/paimon-tools/video-audio-extract/) | Extract or convert audio from a video (MP3/Opus/M4A) |
 | [Video Audio Mixer](https://paimonchan.github.io/paimon-tools/video-audio-mix/) | Add or replace the audio track on a video |
 | [Video Muter](https://paimonchan.github.io/paimon-tools/video-mute/) | Remove the audio track from a video, keep video lossless |

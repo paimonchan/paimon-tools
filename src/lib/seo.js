@@ -94,10 +94,14 @@ export const TOOL_SEO = {
 </ul>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'What JSON format is supported?',
-        a: 'Standard JSON arrays of objects. Keys become column headers, values become rows. Nested objects are stringified in the output.' },
-      { q: 'Is my data uploaded anywhere?',
-        a: 'No. Everything runs entirely in your browser. Your data never leaves your device.' },
+      {
+        q: 'What JSON format is supported?',
+        a: 'Standard JSON arrays of objects. Keys become column headers, values become rows. Nested objects are stringified in the output.',
+      },
+      {
+        q: 'Is my data uploaded anywhere?',
+        a: 'No. Everything runs entirely in your browser. Your data never leaves your device.',
+      },
     ],
   },
   'csv-to-json': {
@@ -129,10 +133,11 @@ export const TOOL_SEO = {
 </ul>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Does it support escaped commas/quotes?',
-        a: 'Yes. Standard CSV escaping with quoted fields and escaped quotes is fully supported.' },
-      { q: 'What about empty cells?',
-        a: 'Empty cells become null values in the JSON output.' },
+      {
+        q: 'Does it support escaped commas/quotes?',
+        a: 'Yes. Standard CSV escaping with quoted fields and escaped quotes is fully supported.',
+      },
+      { q: 'What about empty cells?', a: 'Empty cells become null values in the JSON output.' },
     ],
   },
   'json-to-excel': {
@@ -251,8 +256,7 @@ export const TOOL_SEO = {
     title: 'JSON Formatter & Beautifier - Pretty Print JSON Free | Paimon Tools',
     description:
       'Format and beautify JSON online, in your browser. Validate syntax and pretty-print with 2 spaces, 4 spaces, or tabs - no uploads, fully private.',
-    keywords:
-      'json formatter, json beautifier, pretty print json, format json, json validator, indent json',
+    keywords: 'json formatter, json beautifier, pretty print json, format json, json validator, indent json',
     path: 'json-formatter',
     ogImage: DEFAULT_OG_IMAGE,
     ogImageAlt: DEFAULT_OG_ALT,
@@ -274,11 +278,15 @@ export const TOOL_SEO = {
     <li><a href="../json-to-csv/">JSON to CSV Converter</a> - convert JSON data to tabular format</li>
     </ul>
      <p><a href="../">← Back to all Paimon Tools</a></p>`,
-     faq: [
-      { q: 'Does it validate as I type?',
-        a: 'Yes. JSON is auto-validated on every keystroke with inline error messages showing exactly where the error is.' },
-      { q: 'What indentation options are available?',
-        a: '2 spaces, 4 spaces, or tabs. Choose from the dropdown above the output pane.' },
+    faq: [
+      {
+        q: 'Does it validate as I type?',
+        a: 'Yes. JSON is auto-validated on every keystroke with inline error messages showing exactly where the error is.',
+      },
+      {
+        q: 'What indentation options are available?',
+        a: '2 spaces, 4 spaces, or tabs. Choose from the dropdown above the output pane.',
+      },
     ],
   },
   'json-minifier': {
@@ -411,8 +419,10 @@ export const TOOL_SEO = {
 </ul>
     <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'What YAML features are supported?',
-        a: 'Standard YAML 1.2 - strings, numbers, booleans, arrays, nested objects, and multiline strings.' },
+      {
+        q: 'What YAML features are supported?',
+        a: 'Standard YAML 1.2 - strings, numbers, booleans, arrays, nested objects, and multiline strings.',
+      },
     ],
   },
   'json-to-yaml': {
@@ -424,7 +434,7 @@ export const TOOL_SEO = {
     ogImageAlt: DEFAULT_OG_ALT,
     h1: 'JSON to YAML Converter',
     breadcrumb: 'Convert / JSON to YAML',
-   bodyHtml: `<h2>JSON to YAML Converter</h2>
+    bodyHtml: `<h2>JSON to YAML Converter</h2>
    <p>Convert JSON to YAML entirely in your browser. Paste JSON and get clean, readable YAML output - no uploads, no sign-up, fully private.</p>
    <h3>Common Use Cases</h3>
    <ul>
@@ -440,8 +450,8 @@ export const TOOL_SEO = {
    <li><a href="../json-formatter/">JSON Formatter</a> - pretty-print JSON before conversion</li>
    </ul>
    <p><a href="../">← Back to all Paimon Tools</a></p>`,
-   },
-   'hash-generator': {
+  },
+  'hash-generator': {
     title: 'SHA-256 Hash Generator - Free Online | Paimon Tools',
     description:
       'Generate SHA-256 hash of any text online, free. Pure JS implementation - 100% in-browser, no uploads, no sign-up, fully private.',
@@ -450,7 +460,7 @@ export const TOOL_SEO = {
     ogImageAlt: DEFAULT_OG_ALT,
     h1: 'SHA-256 Hash Generator',
     breadcrumb: 'Tools / Hash Generator',
-   bodyHtml: `<h2>SHA-256 Hash Generator</h2>
+    bodyHtml: `<h2>SHA-256 Hash Generator</h2>
    <p>Generate SHA-256 hash of any text entirely in your browser. Pure JavaScript implementation using the Web Crypto API - your data never leaves your device. No uploads, no sign-up, fully private.</p>
    <h3>Common Use Cases</h3>
    <ul>
@@ -466,8 +476,8 @@ export const TOOL_SEO = {
    <li><a href="../base64-encode/">Base64 Encode</a> - encode hash output to Base64</li>
    </ul>
    <p><a href="../">← Back to all Paimon Tools</a></p>`,
-   },
-   'combine-files': {
+  },
+  'combine-files': {
     title: 'Free Online File Combiner - Merge CSV & Excel Files | Paimon Tools',
     description:
       'Combine multiple CSV and Excel files into one, free. Append rows from 2+ files, auto-detect format, union columns - 100% in your browser, no uploads, no sign-up.',
@@ -477,7 +487,7 @@ export const TOOL_SEO = {
     h1: 'Combine CSV & Excel Files',
     breadcrumb: 'Tools / Combine Files',
     preloads: ['converter'],
-   bodyHtml: `<h2>Combine CSV &amp; Excel Files</h2>
+    bodyHtml: `<h2>Combine CSV &amp; Excel Files</h2>
    <p>Merge multiple CSV, TSV and Excel files into one file entirely in your browser. Append rows from 2+ files, auto-detect format, union columns - no uploads, no sign-up, fully private. Supports mixed formats.</p>
    <h3>Common Use Cases</h3>
    <ul>
@@ -494,8 +504,8 @@ export const TOOL_SEO = {
    <li><a href="../diff-tool/">Diff Tool</a> - compare two files side by side</li>
    </ul>
    <p><a href="../">← Back to all Paimon Tools</a></p>`,
-   },
-   'diff-tool': {
+  },
+  'diff-tool': {
     title: 'Free Online Diff Tool - Compare Text Files Side by Side | Paimon Tools',
     description:
       'Compare two texts or files online free. Side-by-side diff viewer with color-coded lines. Paste text or drop files - 100% in your browser, no uploads, no limits, no sign-up.',
@@ -521,8 +531,10 @@ export const TOOL_SEO = {
 </ul>
     <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'What is the maximum file size?',
-        a: 'There is no hard limit. Diffs are processed entirely in your browser - larger texts may take slightly longer but are fully supported.' },
+      {
+        q: 'What is the maximum file size?',
+        a: 'There is no hard limit. Diffs are processed entirely in your browser - larger texts may take slightly longer but are fully supported.',
+      },
     ],
   },
   'text-delimiter': {
@@ -600,10 +612,14 @@ getData();</pre>
 <p>Your JavaScript runs in a dedicated Web Worker with its own event loop. Console output is streamed back in real time. Async callbacks are tracked - the playground waits for them to complete before finalizing. Everything is sandboxed: no DOM access, no localStorage, no cross-origin requests beyond standard fetch.</p>
 <p><a href="../../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Does the playground support setTimeout and fetch?',
-        a: 'Yes. Async callbacks are tracked automatically via API instrumentation. The playground waits for all pending operations before finalizing.' },
-      { q: 'Can I use ES modules?',
-        a: 'In Plain JavaScript, use dynamic import(). For full npm import support, switch to the TypeScript playground which bundles via esbuild-wasm.' },
+      {
+        q: 'Does the playground support setTimeout and fetch?',
+        a: 'Yes. Async callbacks are tracked automatically via API instrumentation. The playground waits for all pending operations before finalizing.',
+      },
+      {
+        q: 'Can I use ES modules?',
+        a: 'In Plain JavaScript, use dynamic import(). For full npm import support, switch to the TypeScript playground which bundles via esbuild-wasm.',
+      },
     ],
   },
 
@@ -636,10 +652,14 @@ const user: User = { id: 1, name: 'Alice' };
 console.log(user);</pre>
 <p><a href="../../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Does it support npm imports?',
-        a: 'Yes. Bare imports are bundled via esbuild-wasm with packages resolved from esm.sh CDN.' },
-      { q: 'Is compilation server-side?',
-        a: 'No. esbuild-wasm runs entirely in your browser as a WebAssembly binary.' },
+      {
+        q: 'Does it support npm imports?',
+        a: 'Yes. Bare imports are bundled via esbuild-wasm with packages resolved from esm.sh CDN.',
+      },
+      {
+        q: 'Is compilation server-side?',
+        a: 'No. esbuild-wasm runs entirely in your browser as a WebAssembly binary.',
+      },
     ],
   },
 
@@ -671,13 +691,16 @@ data = {"name": "Paimon", "tools": ["JSON", "CSV", "Excel"]}
 print(json.dumps(data, indent=2))</pre>
 <p><a href="../../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Does it include numpy or pandas?',
-        a: 'Pyodide includes many scientific libraries, but numpy and pandas are not bundled by default. Standard library modules (math, json, random, statistics) are fully supported.' },
-      { q: 'Why is the first run slow?',
-        a: 'The first Python run downloads the Pyodide WASM binary (~12 MB). After that, it is cached by your browser and subsequent runs are instant.' },
+      {
+        q: 'Does it include numpy or pandas?',
+        a: 'Pyodide includes many scientific libraries, but numpy and pandas are not bundled by default. Standard library modules (math, json, random, statistics) are fully supported.',
+      },
+      {
+        q: 'Why is the first run slow?',
+        a: 'The first Python run downloads the Pyodide WASM binary (~12 MB). After that, it is cached by your browser and subsequent runs are instant.',
+      },
     ],
   },
-
 
   'playground-html': {
     title: 'HTML Online - Live Preview HTML Editor | Paimon Tools',
@@ -712,11 +735,12 @@ print(json.dumps(data, indent=2))</pre>
 &lt;/html&gt;</pre>
 <p><a href="../../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Is the HTML preview sandboxed?',
-        a: 'Yes. The preview runs in a sandboxed iframe using srcdoc. It has no access to the parent page, cookies, or localStorage.' },
+      {
+        q: 'Is the HTML preview sandboxed?',
+        a: 'Yes. The preview runs in a sandboxed iframe using srcdoc. It has no access to the parent page, cookies, or localStorage.',
+      },
     ],
   },
-
 
   'playground-json': {
     title: 'JSON Online - Format, Validate & Edit JSON | Paimon Tools',
@@ -744,8 +768,10 @@ print(json.dumps(data, indent=2))</pre>
 }</pre>
 <p><a href="../../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Does it validate as I type?',
-        a: 'Yes. JSON is auto-validated on every keystroke with inline error messages.' },
+      {
+        q: 'Does it validate as I type?',
+        a: 'Yes. JSON is auto-validated on every keystroke with inline error messages.',
+      },
     ],
   },
 
@@ -833,18 +859,33 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>Is my video uploaded?</strong> No. Everything runs locally in your browser via ffmpeg.wasm. Your video never leaves your device.</p>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Does it re-encode my video?', a: 'No. Both trimming and splitting use stream copy — the original encoded frames are kept intact. There is no quality loss.' },
-      { q: 'Can I split a video into equal parts?', a: 'Yes. Switch to Split mode and pick 2-30 parts. Cut points land on the nearest keyframe, so parts are even to within the keyframe spacing, and each part shows its real length.' },
-      { q: 'Will joining the parts back cause glitches at the seams?', a: 'No. The parts are cut in one pass so they tile end to end, and each part is trimmed to its exact video length. Concatenating them reproduces the original frame for frame.' },
-      { q: 'What formats are supported?', a: 'MP4 and MOV (H.264/AAC) are supported for lossless slicing and splitting.' },
-      { q: 'Is my video uploaded?', a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your video never leaves your device.' },
+      {
+        q: 'Does it re-encode my video?',
+        a: 'No. Both trimming and splitting use stream copy — the original encoded frames are kept intact. There is no quality loss.',
+      },
+      {
+        q: 'Can I split a video into equal parts?',
+        a: 'Yes. Switch to Split mode and pick 2-30 parts. Cut points land on the nearest keyframe, so parts are even to within the keyframe spacing, and each part shows its real length.',
+      },
+      {
+        q: 'Will joining the parts back cause glitches at the seams?',
+        a: 'No. The parts are cut in one pass so they tile end to end, and each part is trimmed to its exact video length. Concatenating them reproduces the original frame for frame.',
+      },
+      {
+        q: 'What formats are supported?',
+        a: 'MP4 and MOV (H.264/AAC) are supported for lossless slicing and splitting.',
+      },
+      {
+        q: 'Is my video uploaded?',
+        a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your video never leaves your device.',
+      },
     ],
   },
 
   'video-merge': {
-    title: 'Video Merger - Combine MP4 Videos Online, Lossless | Paimon Tools',
+    title: 'Video Merger - Combine MP4 Videos Online Losslessly | Paimon Tools',
     description:
-      'Merge multiple MP4 videos into one file losslessly in your browser, free. Combine clips with the same resolution, frame rate & codec — stream-copied, no re-encode, no quality loss. 100% client-side, videos never leave your device.',
+      'Merge multiple MP4 videos into one file in your browser, free. Clips with the same resolution, frame rate & codec are joined losslessly (stream copy, no re-encode); clips that differ can be re-encoded to match the first one, with no upload and no quality loss on the clips that already matched. 100% client-side.',
     path: 'video-merge',
     ogImage: DEFAULT_OG_IMAGE,
     ogImageAlt: 'Paimon Tools Video Merger - combine several MP4 videos into one in your browser',
@@ -859,26 +900,50 @@ print(json.dumps(data, indent=2))</pre>
   <li>Use the up/down arrows to set the merge order and remove any unwanted clip</li>
   <li>Click "Merge &amp; Download" — the clips are concatenated losslessly and saved as one MP4</li>
 </ol>
+<h2>Two modes</h2>
+<ul>
+  <li><strong>Lossless</strong> (default) — every clip is stream-copied. Identical packets, no decode, no generation loss. A clip that does not match is blocked with the exact field that differs, because a copy cannot change a resolution.</li>
+  <li><strong>Re-encode &amp; merge</strong> — clips that differ from the first one are re-encoded to match it (resolution, frame rate, pixel format, rotation, audio), then the whole set is stream-copied. Only the clips that needed fixing lose one generation; the matching ones are still copied untouched.</li>
+</ul>
+<p>Matching specs is what lets a player decode one continuous stream. Two clips with different resolutions are two different decode configurations, so no lossless join can exist between them — one side has to be redrawn. That is what the second mode does, and the tool always tells you which clips were re-encoded.</p>
 <h2>Features</h2>
 <ul>
   <li><strong>Lossless merging</strong> — stream concat, no re-encode, no quality loss when specs match</li>
+  <li><strong>Re-encode mode</strong> for clips that differ, with an honest per-clip report of what changed</li>
   <li>Per-clip spec badges (resolution · fps · codec) so you can see mismatches instantly</li>
-  <li>Mismatches are highlighted and block the merge — you're never surprised by a re-encode</li>
+  <li>A live time estimate while re-encoding, measured from your own machine's speed</li>
+  <li>The same job as copy-pasteable ffmpeg commands for clips too large for a browser tab</li>
   <li>Reorder clips with up/down arrows and remove any clip</li>
   <li>100% client-side (ffmpeg.wasm) — your videos are never uploaded anywhere</li>
 </ul>
 <h2>FAQs</h2>
 <p><strong>Does merging re-encode my videos?</strong> No. When your clips share the same resolution, frame rate &amp; codec, the tool concatenates the encoded streams losslessly — no quality loss.</p>
-<p><strong>Can I merge videos with different resolutions?</strong> Not losslessly. The tool checks each file's specs and blocks the merge with a clear message if they differ, so your output is never corrupt.</p>
+<p><strong>Can I merge videos with different resolutions?</strong> Not losslessly — a copy cannot change a resolution, and forcing one produced a file whose second half did not decode. Switch to <em>Re-encode &amp; merge</em> and the odd clip is redrawn to match the first one, then everything is stream-copied. The tool names exactly which clip was re-encoded.</p>
 <p><strong>How much memory does it use?</strong> About twice your total file size (inputs + output) in your browser's memory. Very large batches may warn you first.</p>
 <p><strong>Are my videos uploaded?</strong> No. Everything runs locally in your browser via ffmpeg.wasm. Your videos never leave your device.</p>
 <p><strong>Related:</strong> <a href="video-slice/">Video Slicer</a> — trim or cut a clip before merging.</p>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Does merging re-encode my videos?', a: 'No. When your clips share the same resolution, frame rate and codec, the tool concatenates the encoded streams losslessly — no quality loss.' },
-      { q: 'Can I merge videos with different resolutions?', a: 'Not losslessly. The tool checks each file specs and blocks the merge with a clear message if they differ, so your output is never corrupt.' },
-      { q: 'How much memory does it use?', a: 'About twice your total file size (inputs + output) in your browser memory. Very large batches may warn you first.' },
-      { q: 'Are my videos uploaded?', a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your videos never leave your device.' },
+      {
+        q: 'Does merging re-encode my videos?',
+        a: 'Not in Lossless mode: when your clips share the same resolution, frame rate and codec, the tool concatenates the encoded streams as-is — no quality loss. In Re-encode mode, only the clips that differ from the first one are re-encoded to match it; the rest are still copied untouched.',
+      },
+      {
+        q: 'Can I merge videos with different resolutions?',
+        a: 'Not losslessly — one continuous stream can only have one decode configuration, so a stream-copied merge of two different resolutions produces corrupt results. Use Re-encode & merge: the odd clip is redrawn to the first clip resolution and then everything is stream-copied.',
+      },
+      {
+        q: 'How slow is the re-encode mode?',
+        a: 'Much slower than a copy, and it depends on your machine — the tool shows a live estimate once the encode starts. On a weak machine a 4K clip can take tens of minutes, so for very large files the tool also prints the equivalent ffmpeg commands to run on your own computer.',
+      },
+      {
+        q: 'How much memory does it use?',
+        a: 'About twice your total file size (inputs + output) in your browser memory. Very large batches may warn you first.',
+      },
+      {
+        q: 'Are my videos uploaded?',
+        a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your videos never leave your device.',
+      },
     ],
   },
 
@@ -916,10 +981,19 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>Related:</strong> <a href="video-audio-mix/">Video Audio Mixer</a> — add music to a video, <a href="video-slice/">Video Slicer</a> — trim a clip.</p>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Does it re-encode my audio?', a: 'Only if you choose a conversion format. The default M4A (lossless, as-is) stream-copies the original audio without re-encoding, so there is no quality loss.' },
-      { q: 'Why can I not get a lossless MP3?', a: 'MP4 files do not carry an MP3 audio track — the original audio is usually AAC. To get an MP3 you must convert (re-encode) it, which changes the file but is still fast.' },
+      {
+        q: 'Does it re-encode my audio?',
+        a: 'Only if you choose a conversion format. The default M4A (lossless, as-is) stream-copies the original audio without re-encoding, so there is no quality loss.',
+      },
+      {
+        q: 'Why can I not get a lossless MP3?',
+        a: 'MP4 files do not carry an MP3 audio track — the original audio is usually AAC. To get an MP3 you must convert (re-encode) it, which changes the file but is still fast.',
+      },
       { q: 'What formats can I export?', a: 'M4A (lossless), MP3, Opus, and Vorbis/Ogg.' },
-      { q: 'Are my videos uploaded?', a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your video never leaves your device.' },
+      {
+        q: 'Are my videos uploaded?',
+        a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your video never leaves your device.',
+      },
     ],
   },
 
@@ -960,12 +1034,30 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>Related:</strong> <a href="video-audio-extract/">Video Audio Extractor</a> — pull the audio out, <a href="video-mute/">Video Muter</a> — remove the sound, and <a href="video-merge/">Video Merger</a> — combine video clips.</p>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: "Can I keep the video's original audio?", a: "Yes — use Mix mode. Your video's own sound is blended with the track you add, and you can set a separate volume for each (handy for quiet background music under speech)." },
-      { q: 'Does it remove the audio from the video?', a: 'Only in Replace mode, which swaps the original sound for the file you dropped. Mix mode throws nothing away.' },
-      { q: 'Is my video re-encoded?', a: "No. The video stream is always stream-copied (-c:v copy), so the picture quality is identical. Only the audio may be re-encoded to AAC — always in Mix mode, and in Replace mode when your audio isn't AAC." },
-      { q: 'What audio formats can I use?', a: 'MP3, M4A, AAC, Opus, Vorbis/Ogg, WAV, FLAC and more. AAC/M4A input can be copied fully losslessly in Replace mode; other formats are converted to AAC.' },
-      { q: 'What if video and audio are different lengths?', a: 'The output is cut at the shorter of the two (-shortest), so the combined file stays in sync.' },
-      { q: 'Are my files uploaded?', a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your files never leave your device.' },
+      {
+        q: "Can I keep the video's original audio?",
+        a: "Yes — use Mix mode. Your video's own sound is blended with the track you add, and you can set a separate volume for each (handy for quiet background music under speech).",
+      },
+      {
+        q: 'Does it remove the audio from the video?',
+        a: 'Only in Replace mode, which swaps the original sound for the file you dropped. Mix mode throws nothing away.',
+      },
+      {
+        q: 'Is my video re-encoded?',
+        a: "No. The video stream is always stream-copied (-c:v copy), so the picture quality is identical. Only the audio may be re-encoded to AAC — always in Mix mode, and in Replace mode when your audio isn't AAC.",
+      },
+      {
+        q: 'What audio formats can I use?',
+        a: 'MP3, M4A, AAC, Opus, Vorbis/Ogg, WAV, FLAC and more. AAC/M4A input can be copied fully losslessly in Replace mode; other formats are converted to AAC.',
+      },
+      {
+        q: 'What if video and audio are different lengths?',
+        a: 'The output is cut at the shorter of the two (-shortest), so the combined file stays in sync.',
+      },
+      {
+        q: 'Are my files uploaded?',
+        a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your files never leave your device.',
+      },
     ],
   },
 
@@ -1004,11 +1096,26 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>Related:</strong> <a href="video-audio-mix/">Video Audio Mixer</a> — add your own sound after muting, and <a href="video-audio-extract/">Video Audio Extractor</a> — pull the audio out instead.</p>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Is my video re-encoded?', a: 'No. The video stream is stream-copied, so the picture quality is identical. Only the audio is removed.' },
-      { q: 'What is the difference from the Audio Extractor?', a: 'The Extractor pulls the audio out and gives it to you as a separate file; the Muter removes the audio from the video entirely so you get a silent video.' },
-      { q: 'What if my video already has no audio?', a: 'The tool detects this and disables the button — there is nothing to remove.' },
-      { q: 'What formats does it support?', a: 'H.264 video in MP4/MOV. Other video codecs are shown as unsupported rather than being silently re-encoded.' },
-      { q: 'Are my videos uploaded?', a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your video never leaves your device.' },
+      {
+        q: 'Is my video re-encoded?',
+        a: 'No. The video stream is stream-copied, so the picture quality is identical. Only the audio is removed.',
+      },
+      {
+        q: 'What is the difference from the Audio Extractor?',
+        a: 'The Extractor pulls the audio out and gives it to you as a separate file; the Muter removes the audio from the video entirely so you get a silent video.',
+      },
+      {
+        q: 'What if my video already has no audio?',
+        a: 'The tool detects this and disables the button — there is nothing to remove.',
+      },
+      {
+        q: 'What formats does it support?',
+        a: 'H.264 video in MP4/MOV. Other video codecs are shown as unsupported rather than being silently re-encoded.',
+      },
+      {
+        q: 'Are my videos uploaded?',
+        a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your video never leaves your device.',
+      },
     ],
   },
 
@@ -1048,10 +1155,22 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>Related:</strong> <a href="video-slice/">Video Slicer</a> — trim a video into a clip, and <a href="video-merge/">Video Merger</a> — combine clips into one.</p>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Do I need to upload my video?', a: 'No. Everything runs locally in your browser. Your video never leaves your device.' },
-      { q: 'Does it use ffmpeg?', a: 'No. This tool grabs the frame directly from the playing video via your browser\'s canvas — no ffmpeg, so it is instant.' },
-      { q: 'Can I extract the exact last frame?', a: 'Yes — the "Download last frame" button seeks to the end and captures the final frame.' },
-      { q: 'What image formats are supported?', a: 'PNG (lossless) and JPEG (with a quality slider for file size control).' },
+      {
+        q: 'Do I need to upload my video?',
+        a: 'No. Everything runs locally in your browser. Your video never leaves your device.',
+      },
+      {
+        q: 'Does it use ffmpeg?',
+        a: "No. This tool grabs the frame directly from the playing video via your browser's canvas — no ffmpeg, so it is instant.",
+      },
+      {
+        q: 'Can I extract the exact last frame?',
+        a: 'Yes — the "Download last frame" button seeks to the end and captures the final frame.',
+      },
+      {
+        q: 'What image formats are supported?',
+        a: 'PNG (lossless) and JPEG (with a quality slider for file size control).',
+      },
     ],
   },
   'video-fps': {
@@ -1093,14 +1212,38 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>What is this useful for besides smaller files?</strong> Matching frame rates across clips so the Video Merger will concatenate them losslessly, giving gameplay or screen recordings a cinematic 24 fps feel, and making old recordings easier for a weak player to decode.</p>
 <p><strong>Related:</strong> <a href="video-resize/">Video Resizer</a> \u2014 shrink the picture instead, <a href="video-merge/">Video Merger</a> \u2014 join clips losslessly once they match, and <a href="video-slice/">Video Slicer</a> \u2014 cut the clip down first.</p>`,
     faq: [
-      { q: 'Does this make my video smaller?', a: 'A little. Measured at the same quality setting: 60 to 30 fps saved 23%, 60 to 24 saved 32%, 60 to 15 saved 45% on a high-motion 720p clip. Halving the frames does not halve the file. If a much smaller file is the goal, use Video Resizer instead.' },
-      { q: 'Does the video get slower or longer?', a: 'No. Duration and playback speed are identical to the original — frames are removed, not stretched. Slow motion is a different operation and this tool deliberately does not do it.' },
-      { q: 'Is it lossless?', a: 'No. Dropping frames means every surviving frame has to be re-encoded, so the picture is encoded again with H.264. Video Slicer, Video Muter and Video Merger stay lossless because they only remux streams.' },
-      { q: 'Will the audio be affected?', a: 'No. The audio stream is copied byte-for-byte, because the duration does not change.' },
-      { q: 'Why is it slower than your other video tools?', a: 'Because re-encoding frames is real work and GitHub Pages cannot use multi-threaded WebAssembly. A lower target rate means less work and finishes sooner, and the tool shows an estimate before you start.' },
-      { q: 'Can I raise the frame rate instead, e.g. 30 to 60?', a: 'Not with this tool. Repeating frames cannot invent detail that was never captured, it just inflates the file, so anything at or above your source rate is disabled.' },
-      { q: 'Why is 30 fps not offered for my 29.97 fps video?', a: 'Because 29.97 is genuinely below 30 — treating them as equal would duplicate frames while claiming to reduce them. The tool compares against the real rate, so you get 25, 24, 15 or 10 instead.' },
-      { q: 'What else is this good for?', a: 'Matching frame rates across clips so the Video Merger will concatenate them losslessly, giving recordings a cinematic 24 fps feel, and making heavy clips easier for a weak player to decode.' },
+      {
+        q: 'Does this make my video smaller?',
+        a: 'A little. Measured at the same quality setting: 60 to 30 fps saved 23%, 60 to 24 saved 32%, 60 to 15 saved 45% on a high-motion 720p clip. Halving the frames does not halve the file. If a much smaller file is the goal, use Video Resizer instead.',
+      },
+      {
+        q: 'Does the video get slower or longer?',
+        a: 'No. Duration and playback speed are identical to the original — frames are removed, not stretched. Slow motion is a different operation and this tool deliberately does not do it.',
+      },
+      {
+        q: 'Is it lossless?',
+        a: 'No. Dropping frames means every surviving frame has to be re-encoded, so the picture is encoded again with H.264. Video Slicer, Video Muter and Video Merger stay lossless because they only remux streams.',
+      },
+      {
+        q: 'Will the audio be affected?',
+        a: 'No. The audio stream is copied byte-for-byte, because the duration does not change.',
+      },
+      {
+        q: 'Why is it slower than your other video tools?',
+        a: 'Because re-encoding frames is real work and GitHub Pages cannot use multi-threaded WebAssembly. A lower target rate means less work and finishes sooner, and the tool shows an estimate before you start.',
+      },
+      {
+        q: 'Can I raise the frame rate instead, e.g. 30 to 60?',
+        a: 'Not with this tool. Repeating frames cannot invent detail that was never captured, it just inflates the file, so anything at or above your source rate is disabled.',
+      },
+      {
+        q: 'Why is 30 fps not offered for my 29.97 fps video?',
+        a: 'Because 29.97 is genuinely below 30 — treating them as equal would duplicate frames while claiming to reduce them. The tool compares against the real rate, so you get 25, 24, 15 or 10 instead.',
+      },
+      {
+        q: 'What else is this good for?',
+        a: 'Matching frame rates across clips so the Video Merger will concatenate them losslessly, giving recordings a cinematic 24 fps feel, and making heavy clips easier for a weak player to decode.',
+      },
     ],
   },
   'video-compress': {
@@ -1114,15 +1257,42 @@ print(json.dumps(data, indent=2))</pre>
     breadcrumb: 'Video / Video Compressor',
     bodyHtml: `<h2>Video Compressor - Hit a Size, Not a Guess</h2>\n<p>Name the size you need \u2014 16 MB for WhatsApp, 25 MB for an email, 10 MB for Discord \u2014 and this tool does a genuine <strong>two-pass encode</strong> to land under it. It also works upwards: a target bigger than the file, or a bitrate above the source, re-encodes at that floor (CBR-padded) for platforms that demand a minimum. Two passes matter: a single pass cannot know how much this particular footage wants, so it either overshoots (measured: 9.8% over the budget on a 720p clip) or comes out far under. Pass one measures, pass two spends. The picture is re-encoded with H.264 on your device via ffmpeg.wasm, so nothing is uploaded and it takes a moment.</p>\n<h2>How to Use</h2>\n<ol>\n  <li>Drop an MP4/MOV video (or click to browse)</li>\n  <li>The tool reads the real bitrate of each stream and defaults the target to half the file</li>\n  <li>Type a size in MB, or switch to bitrate mode and name a rate \u2014 or pick a quick target</li>\n  <li>Check the plan: picture bitrate, what happens to the audio, estimated time</li>\n  <li>Compress, preview the result, download it</li>\n</ol>\n<h2>Features</h2>\n<ul>\n  <li><strong>Lands under the limit</strong> \u2014 measured 1.0% under the requested budget, because the budget is a ceiling the encoder cannot cross (plain one-pass ABR went 9.8% OVER, which is the side that breaks a 16 MB chat limit)</li>\n  <li><strong>Honest about quality</strong> \u2014 compressing shrinks, never sharpens. A file already below your target is called out rather than quietly re-encoded into something bigger and worse</li>\n  <li><strong>Audio paid first</strong> \u2014 an AAC track is copied untouched when it fits inside a quarter of the budget; otherwise it is re-encoded at 128, 96, 64 or 48 kbps so the picture keeps the room</li>\n  <li><strong>Both units</strong> \u2014 name a size (MB) or a bitrate (kbps); the tool converts and shows the split either way</li>\n  <li><strong>Quick targets</strong> \u2014 half the size, 10 MB, 16 MB, 25 MB, 100 MB, filtered to the ones that would actually shrink this file</li>\n  <li><strong>Reads the source first</strong> \u2014 real stream bitrates from the container, with a size-derived fallback when the container will not state them</li>\n  <li><strong>Both directions</strong> \u2014 name a size below the file and it shrinks; name a bitrate above it and the stream is CBR-padded up to hold that floor (the extra bytes are filler \u2014 useful for a platform minimum, never for the picture)</li>\n  <li>Web-optimised output (faststart) and 100% client-side \u2014 your video is never uploaded</li>\n</ul>\n<h2>FAQs</h2>\n<p><strong>Will compressing make my video look better?</strong> No, and no tool can. Measured here: a 147 kbps clip re-encoded as mathematically lossless (51x the bitrate) scored SSIM 0.9115 against the original \u2014 exactly the same as the low-bitrate source did, a gain of 0.0000. The detail was discarded at the first encode; a later pass has nothing to recover. Compressing only ever removes quality, which is why the tool warns you when a target sits at or above the current size.</p>\n<p><strong>Why does it encode twice?</strong> Because one pass cannot know the footage. On a 720p test clip a single pass overshot the budget by 9.8%; two passes with a capped rate landed 1.0% under. The cost is time \u2014 two passes is roughly double \u2014 which is the trade for actually hitting the number you asked for.</p>\n<p><strong>Will the file be exactly the size I asked for?</strong> At most, not exactly. The budget is a ceiling: bits are only spent where the picture asks for them, so simple footage (a talking head on a still background) can come out well under the target. You will see the real size before you download.</p>\n<p><strong>Is it lossless?</strong> No. This is a real H.264 re-encode. Our Video Slicer, Video Muter and Video Merger stay lossless because they only remux streams \u2014 use those when you are cutting or stripping audio instead of resizing.</p>\n<p><strong>What happens to the audio?</strong> If the track is AAC and costs less than a quarter of your budget it is stream-copied, byte for byte. If it is another codec, or too expensive for the target, it is re-encoded to AAC at 128, 96, 64 or 48 kbps so the picture keeps room. When the audio alone would swallow the budget the tool says so.</p>\n<p><strong>Why is it slow?</strong> Two passes of a real re-encode, in single-threaded WebAssembly \u2014 GitHub Pages sends no COOP/COEP headers, so the multi-threaded build cannot run. A one-minute 720p clip is minutes, not seconds, and lower targets do not get faster (the work is the frames, not the bits). The estimate is shown before you commit.</p>\n<p><strong>My file is already smaller than the target \u2014 what happens?</strong> The tool tells you plainly that there is nothing to win, because re-encoding can only cost a generation of quality for a file that is already below your number. A target just under the current size gets the same warning: expect a real quality cost for a small saving.</p>\n<p><strong>Should I use this or the Video Resizer?</strong> Resizer when the picture is simply too big \u2014 dropping 720p to 360p cut 81% on a test clip. Compressor when you have a number to hit and want the tool to work backwards to it, which is what a chat or email limit actually is. Doing both in order is a valid plan: resize, then compress.</p>\n<p><strong>Related:</strong> <a href=\"video-resize/\">Video Resizer</a> \u2014 shrink the picture, <a href=\"video-fps/\">Video FPS Reducer</a> \u2014 drop frames instead, and <a href=\"video-slice/\">Video Slicer</a> \u2014 cut the clip down losslessly first.</p>`,
     faq: [
-      { q: 'Will compressing make my video look better?', a: 'No, and no tool can. Measured here: a 147 kbps clip re-encoded as mathematically lossless (51x the bitrate) scored SSIM 0.9115 against the original — exactly the same as the low-bitrate source, a gain of 0.0000. Compressing only ever removes quality.' },
-      { q: 'Why does it encode twice?', a: 'One pass cannot know how much the footage wants: on a 720p test clip a single pass overshot by 9.8%, while two passes with a capped rate landed 1.0% under. The cost is roughly double the time.' },
-      { q: 'Will the file be exactly the size I asked for?', a: 'At most, not exactly. The budget is a ceiling — bits are only spent where the picture asks for them, so simple footage can come out well under the target. The real size is shown before you download.' },
-      { q: 'Is it lossless?', a: 'No, it is a real H.264 re-encode. Video Slicer, Video Muter and Video Merger are lossless because they only remux streams — use those to cut or strip audio instead of resizing.' },
-      { q: 'What happens to the audio?', a: 'An AAC track costing under a quarter of your budget is copied byte for byte. Otherwise it is re-encoded to AAC at 128, 96, 64 or 48 kbps so the picture keeps room, and the tool tells you when the audio alone would swallow the budget.' },
-      { q: 'Why is it slow?', a: 'Two passes of a real re-encode in single-threaded WebAssembly — GitHub Pages cannot use the multi-threaded build. A one-minute 720p clip takes minutes, and the estimate is shown before you start.' },
-      { q: 'My file is already smaller than the target — what happens?', a: 'The tool says plainly that there is nothing to win, since re-encoding can only cost a generation of quality. A target just under the current size gets the same warning.' },
-      { q: 'Can it raise the bitrate to a minimum a platform demands?', a: 'Yes. Ask for a bitrate above the source and the stream is CBR-padded up to hold it (measured 93-116% of the request on this tool\'s own tests). Be clear about what that buys: the extra bytes are filler and the picture is unchanged. Raising is for meeting a requirement, never for improving quality — measured, a 147 kbps clip re-encoded lossless at 51x the bitrate gained 0.0000 SSIM.' },
-      { q: 'Should I use this or the Video Resizer?', a: 'Resizer when the picture is simply too big (720p to 360p cut 81% on a test clip). Compressor when you have a size to hit — a chat or email limit — and want the tool to work backwards to it. Doing both in order works.' },
+      {
+        q: 'Will compressing make my video look better?',
+        a: 'No, and no tool can. Measured here: a 147 kbps clip re-encoded as mathematically lossless (51x the bitrate) scored SSIM 0.9115 against the original — exactly the same as the low-bitrate source, a gain of 0.0000. Compressing only ever removes quality.',
+      },
+      {
+        q: 'Why does it encode twice?',
+        a: 'One pass cannot know how much the footage wants: on a 720p test clip a single pass overshot by 9.8%, while two passes with a capped rate landed 1.0% under. The cost is roughly double the time.',
+      },
+      {
+        q: 'Will the file be exactly the size I asked for?',
+        a: 'At most, not exactly. The budget is a ceiling — bits are only spent where the picture asks for them, so simple footage can come out well under the target. The real size is shown before you download.',
+      },
+      {
+        q: 'Is it lossless?',
+        a: 'No, it is a real H.264 re-encode. Video Slicer, Video Muter and Video Merger are lossless because they only remux streams — use those to cut or strip audio instead of resizing.',
+      },
+      {
+        q: 'What happens to the audio?',
+        a: 'An AAC track costing under a quarter of your budget is copied byte for byte. Otherwise it is re-encoded to AAC at 128, 96, 64 or 48 kbps so the picture keeps room, and the tool tells you when the audio alone would swallow the budget.',
+      },
+      {
+        q: 'Why is it slow?',
+        a: 'Two passes of a real re-encode in single-threaded WebAssembly — GitHub Pages cannot use the multi-threaded build. A one-minute 720p clip takes minutes, and the estimate is shown before you start.',
+      },
+      {
+        q: 'My file is already smaller than the target — what happens?',
+        a: 'The tool says plainly that there is nothing to win, since re-encoding can only cost a generation of quality. A target just under the current size gets the same warning.',
+      },
+      {
+        q: 'Can it raise the bitrate to a minimum a platform demands?',
+        a: "Yes. Ask for a bitrate above the source and the stream is CBR-padded up to hold it (measured 93-116% of the request on this tool's own tests). Be clear about what that buys: the extra bytes are filler and the picture is unchanged. Raising is for meeting a requirement, never for improving quality — measured, a 147 kbps clip re-encoded lossless at 51x the bitrate gained 0.0000 SSIM.",
+      },
+      {
+        q: 'Should I use this or the Video Resizer?',
+        a: 'Resizer when the picture is simply too big (720p to 360p cut 81% on a test clip). Compressor when you have a size to hit — a chat or email limit — and want the tool to work backwards to it. Doing both in order works.',
+      },
     ],
   },
   'video-metadata': {
@@ -1131,7 +1301,8 @@ print(json.dumps(data, indent=2))</pre>
       'See everything a video file knows about itself \u2014 container, codecs, profile, resolution, frame rate, the exact frame count, real per-stream bitrates and embedded tags. MP4 and MOV are read straight from their own index box, so the answer appears instantly with no ffmpeg download; other containers get a full ffmpeg report on request. 100% client-side.',
     path: 'video-metadata',
     ogImage: DEFAULT_OG_IMAGE,
-    ogImageAlt: 'Paimon Tools Video Metadata - inspect a video\u2019s codec, bitrate, frame count and tags in your browser',
+    ogImageAlt:
+      'Paimon Tools Video Metadata - inspect a video\u2019s codec, bitrate, frame count and tags in your browser',
     h1: 'Video Metadata - See What a Video Really Is',
     breadcrumb: 'Video / Video Metadata',
     bodyHtml: `<h2>Video Metadata - Read a Video\u2019s Own Report</h2>
@@ -1166,12 +1337,30 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>Related:</strong> <a href="video-compress/">Video Compressor</a> \u2014 hit a target size, <a href="video-resize/">Video Resizer</a> \u2014 shrink the picture, and <a href="video-merge/">Video Merger</a> \u2014 whose lossless merge needs matching specs, which is what this readout reveals.</p>
 <p><a href="../">\u2190 Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Why is it instant for some files and not others?', a: 'MP4 and MOV keep their description in an index box (moov), so the facts sit in the first few kilobytes and are read without decoding anything. WebM, MKV and AVI need ffmpeg to interpret the container, which costs a one-time ~9.9 MB core download that then stays cached for the session.' },
-      { q: 'Does this change or damage my video?', a: 'No. The tool only reads. It never writes a new file and cannot alter the original.' },
-      { q: 'Is the frame count really exact?', a: 'Yes for MP4/MOV \u2014 it is the number of entries in the sample table, one per frame. A container can round its duration and frame rate, but the sample count is what the file actually stores.' },
-      { q: 'Are the bitrates exact?', a: 'In the instant read they are the sum of every sample size over the track duration \u2014 the real payload. An encoder\u2019s declared bitrate can differ, and both are shown so you can see where they disagree.' },
-      { q: 'What does the full read add?', a: 'Pixel format, pixel aspect ratio, colour information, subtitle and attachment streams, chapters, and every container tag \u2014 none of which are in the box table.' },
-      { q: 'Why would I need this?', a: 'When a tool refuses a file \u2014 a lossless merge needs two clips to match spec \u2014 this readout shows which field differs. And when you need to describe a file precisely: a frame count, a profile, a real bitrate.' },
+      {
+        q: 'Why is it instant for some files and not others?',
+        a: 'MP4 and MOV keep their description in an index box (moov), so the facts sit in the first few kilobytes and are read without decoding anything. WebM, MKV and AVI need ffmpeg to interpret the container, which costs a one-time ~9.9 MB core download that then stays cached for the session.',
+      },
+      {
+        q: 'Does this change or damage my video?',
+        a: 'No. The tool only reads. It never writes a new file and cannot alter the original.',
+      },
+      {
+        q: 'Is the frame count really exact?',
+        a: 'Yes for MP4/MOV \u2014 it is the number of entries in the sample table, one per frame. A container can round its duration and frame rate, but the sample count is what the file actually stores.',
+      },
+      {
+        q: 'Are the bitrates exact?',
+        a: 'In the instant read they are the sum of every sample size over the track duration \u2014 the real payload. An encoder\u2019s declared bitrate can differ, and both are shown so you can see where they disagree.',
+      },
+      {
+        q: 'What does the full read add?',
+        a: 'Pixel format, pixel aspect ratio, colour information, subtitle and attachment streams, chapters, and every container tag \u2014 none of which are in the box table.',
+      },
+      {
+        q: 'Why would I need this?',
+        a: 'When a tool refuses a file \u2014 a lossless merge needs two clips to match spec \u2014 this readout shows which field differs. And when you need to describe a file precisely: a frame count, a profile, a real bitrate.',
+      },
       { q: 'Are my files uploaded?', a: 'No. Everything runs in your browser. Your video never leaves your device.' },
     ],
   },
@@ -1219,13 +1408,34 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>Related:</strong> <a href="video-metadata/">Video Metadata</a> \u2014 the full spec readout, <a href="video-compress/">Video Compressor</a> \u2014 make the file you are about to compare, and <a href="video-frame-grabber/">Video Frame Grabber</a> \u2014 pull a single frame out.</p>
 <p><a href="../">\u2190 Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Why do two videos not line up perfectly in other players?', a: 'Two video elements are decoded and presented independently, so their clocks drift \u2014 measured here at a mean of 23 ms and up to 33 ms, about one frame at 30fps. This tool gates every repaint on all decoders being on the same frame, giving a measured alignment error of 0.00000 s.' },
-      { q: 'What is PSNR and should I trust it?', a: 'Peak signal-to-noise ratio compares two frames pixel by pixel and reports the difference in decibels \u2014 higher is closer. It is a real standard measurement and a blunt one: it tracks pixel error, not what your eye cares about. Use it to find where quality dropped, then look at the frame yourself. It is not SSIM.' },
-      { q: 'Does the difference view mean my encode is broken?', a: 'No. Any re-encode changes pixels; the question is where and how much. Bright areas are where the encoder spent the least, so lower the target and watch which regions light up first.' },
-      { q: 'Why does playback look slower with two clips?', a: 'The canvas paints only when both decoders are ready, so presentation follows the slowest clip. That is the trade for a guaranteed identical frame on both sides, and the tool reports how many frame pairs were drawn versus held back.' },
-      { q: 'What if my clips have different frame rates?', a: 'It pairs by frame index when the rates match and by time when they do not \u2014 and it says which rule is active, so you always know what you are comparing.' },
-      { q: 'Which files can it play?', a: 'Whatever your browser can decode. HEVC in Chrome, ProRes and some MKV files are outside the built-in player; the tool names the file it could not open instead of showing a black pane.' },
-      { q: 'Are my files uploaded?', a: 'No. Everything runs in your browser. Your videos never leave your device, and no ffmpeg core is downloaded for this tool.' },
+      {
+        q: 'Why do two videos not line up perfectly in other players?',
+        a: 'Two video elements are decoded and presented independently, so their clocks drift \u2014 measured here at a mean of 23 ms and up to 33 ms, about one frame at 30fps. This tool gates every repaint on all decoders being on the same frame, giving a measured alignment error of 0.00000 s.',
+      },
+      {
+        q: 'What is PSNR and should I trust it?',
+        a: 'Peak signal-to-noise ratio compares two frames pixel by pixel and reports the difference in decibels \u2014 higher is closer. It is a real standard measurement and a blunt one: it tracks pixel error, not what your eye cares about. Use it to find where quality dropped, then look at the frame yourself. It is not SSIM.',
+      },
+      {
+        q: 'Does the difference view mean my encode is broken?',
+        a: 'No. Any re-encode changes pixels; the question is where and how much. Bright areas are where the encoder spent the least, so lower the target and watch which regions light up first.',
+      },
+      {
+        q: 'Why does playback look slower with two clips?',
+        a: 'The canvas paints only when both decoders are ready, so presentation follows the slowest clip. That is the trade for a guaranteed identical frame on both sides, and the tool reports how many frame pairs were drawn versus held back.',
+      },
+      {
+        q: 'What if my clips have different frame rates?',
+        a: 'It pairs by frame index when the rates match and by time when they do not \u2014 and it says which rule is active, so you always know what you are comparing.',
+      },
+      {
+        q: 'Which files can it play?',
+        a: 'Whatever your browser can decode. HEVC in Chrome, ProRes and some MKV files are outside the built-in player; the tool names the file it could not open instead of showing a black pane.',
+      },
+      {
+        q: 'Are my files uploaded?',
+        a: 'No. Everything runs in your browser. Your videos never leave your device, and no ffmpeg core is downloaded for this tool.',
+      },
     ],
   },
   'video-resize': {
@@ -1266,12 +1476,30 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>Related:</strong> <a href="video-slice/">Video Slicer</a> — cut it shorter first, <a href="video-mute/">Video Muter</a> — drop the sound, and <a href="video-audio-extract/">Video Audio Extractor</a> — pull the audio out.</p>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Does this reduce the file size?', a: 'Almost always, and often dramatically — a lower resolution means far less picture data to store. The exact saving depends on the footage and the quality mode you pick.' },
-      { q: 'Is it lossless?', a: 'No, and no tool can be: changing the resolution requires re-encoding the picture. Our Video Slicer, Video Muter and Video Merger keep video lossless because they only remux streams.' },
-      { q: 'Will it upscale my video?', a: 'No. Resolution options larger than your source are disabled, so a small video never gets blown up.' },
-      { q: 'Why is it slower than your other video tools?', a: 'Because it re-encodes every frame rather than copying streams. Browsers on GitHub Pages cannot use multi-threaded WebAssembly, so the encoder is single-threaded — the tool shows a time estimate before you start.' },
-      { q: 'What happens to the audio?', a: 'It is kept. An AAC track is copied as-is; anything else is converted to AAC so it fits the MP4 container.' },
-      { q: 'Are my files uploaded?', a: 'No. Everything runs locally in your browser. Your video never leaves your device.' },
+      {
+        q: 'Does this reduce the file size?',
+        a: 'Almost always, and often dramatically — a lower resolution means far less picture data to store. The exact saving depends on the footage and the quality mode you pick.',
+      },
+      {
+        q: 'Is it lossless?',
+        a: 'No, and no tool can be: changing the resolution requires re-encoding the picture. Our Video Slicer, Video Muter and Video Merger keep video lossless because they only remux streams.',
+      },
+      {
+        q: 'Will it upscale my video?',
+        a: 'No. Resolution options larger than your source are disabled, so a small video never gets blown up.',
+      },
+      {
+        q: 'Why is it slower than your other video tools?',
+        a: 'Because it re-encodes every frame rather than copying streams. Browsers on GitHub Pages cannot use multi-threaded WebAssembly, so the encoder is single-threaded — the tool shows a time estimate before you start.',
+      },
+      {
+        q: 'What happens to the audio?',
+        a: 'It is kept. An AAC track is copied as-is; anything else is converted to AAC so it fits the MP4 container.',
+      },
+      {
+        q: 'Are my files uploaded?',
+        a: 'No. Everything runs locally in your browser. Your video never leaves your device.',
+      },
     ],
   },
   'image-to-video': {
@@ -1314,14 +1542,38 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>Related:</strong> <a href="video-resize/">Video Resizer</a> — shrink the result, <a href="video-audio-mix/">Video Audio Mixer</a> — swap the sound on an existing video, and <a href="video-frame-grabber/">Video Frame Grabber</a> — pull a frame out of a video.</p>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'How long is the video?', a: 'Exactly as long as the audio track. Drop a 3-minute song and you get a 3-minute video.' },
-      { q: 'Can I add music to a photo for free?', a: 'Yes — no account, no watermark, no upload. It runs entirely on your device.' },
-      { q: 'Will my photo come out sideways?', a: 'No. Phone cameras often store a rotation tag instead of rotating the pixels; that tag is applied here, so the video matches what you see in your photo app.' },
-      { q: 'Can I use an iPhone HEIC photo?', a: 'In Safari, yes — the browser decodes it. In Chrome and Firefox HEIC cannot be decoded, so export the photo as JPEG or PNG first. The tool tells you if it cannot read a file.' },
-      { q: 'Why is the frame rate an option, and why is it so low by default?', a: 'The picture never changes, so extra frames carry no information — they only cost encoding time. Measured on a still image at 1080p: 30fps took 103 seconds for a 30-second video, while 5fps took 18 seconds and 1fps took 5 seconds, at roughly the same file size.' },
-      { q: 'Can it animate the photo (zoom, pan, motion)?', a: 'No — this tool holds the image still for the length of the audio. Motion effects are not supported.' },
-      { q: 'What resolutions can I pick?', a: '1080p, 720p and 480p landscape, plus 1080p and 720p vertical for TikTok, Reels and Shorts.' },
-      { q: 'Are my files uploaded?', a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your photo and audio never leave your device.' },
+      {
+        q: 'How long is the video?',
+        a: 'Exactly as long as the audio track. Drop a 3-minute song and you get a 3-minute video.',
+      },
+      {
+        q: 'Can I add music to a photo for free?',
+        a: 'Yes — no account, no watermark, no upload. It runs entirely on your device.',
+      },
+      {
+        q: 'Will my photo come out sideways?',
+        a: 'No. Phone cameras often store a rotation tag instead of rotating the pixels; that tag is applied here, so the video matches what you see in your photo app.',
+      },
+      {
+        q: 'Can I use an iPhone HEIC photo?',
+        a: 'In Safari, yes — the browser decodes it. In Chrome and Firefox HEIC cannot be decoded, so export the photo as JPEG or PNG first. The tool tells you if it cannot read a file.',
+      },
+      {
+        q: 'Why is the frame rate an option, and why is it so low by default?',
+        a: 'The picture never changes, so extra frames carry no information — they only cost encoding time. Measured on a still image at 1080p: 30fps took 103 seconds for a 30-second video, while 5fps took 18 seconds and 1fps took 5 seconds, at roughly the same file size.',
+      },
+      {
+        q: 'Can it animate the photo (zoom, pan, motion)?',
+        a: 'No — this tool holds the image still for the length of the audio. Motion effects are not supported.',
+      },
+      {
+        q: 'What resolutions can I pick?',
+        a: '1080p, 720p and 480p landscape, plus 1080p and 720p vertical for TikTok, Reels and Shorts.',
+      },
+      {
+        q: 'Are my files uploaded?',
+        a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your photo and audio never leave your device.',
+      },
     ],
   },
   'music-video': {
@@ -1366,15 +1618,42 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>Related:</strong> <a href="image-to-video/">Image to Video</a> — one photo instead of a cover clip, <a href="video-resize/">Video Resizer</a> — shrink the result, <a href="video-slice/">Video Slicer</a> — cut a clean loop first.</p>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'How do I get chapters on YouTube?', a: 'Paste the list this tool generates into your video description in YouTube Studio. YouTube only reads chapters from the description — it does not read chapter data embedded in the file.' },
-      { q: 'Why won\'t YouTube show my chapters?', a: 'YouTube silently ignores a chapter list unless all four rules hold: the first timestamp is 00:00, there are at least three entries, they are in ascending order, and each chapter lasts at least 10 seconds. This tool checks your playlist against those rules before you upload.' },
-      { q: 'Does YouTube recognise the chapters stored inside the MP4?', a: 'No. Embedded chapters are useful in VLC and other local players, but YouTube\'s chapter feature only ever reads the description text.' },
-      { q: 'Is the cover video re-encoded?', a: 'No. The video stream is copied, so the picture is identical to your original file. Only the audio is re-encoded, because a playlist routinely mixes formats that cannot be joined any other way.' },
-      { q: 'What audio formats can I use?', a: 'MP3, M4A/AAC, WAV, Opus, OGG and FLAC — mixed freely in one playlist.' },
-      { q: 'How big will the file be?', a: 'The video is copied, so the size is roughly your cover\'s bitrate multiplied by the total length. A 4-minute playlist under a 3 Mbit/s cover lands near 90 MB. Shrinking the cover first with Video Resizer is the cheapest fix.' },
-      { q: 'Can I use any music?', a: 'Only music you have the rights to. Uploading copyrighted songs can trigger a Content ID claim — ads on the video, muting, or blocking in some countries — which is outside any tool\'s control. Your own music or royalty-free tracks avoid the issue.' },
-      { q: 'My cover loop looks jumpy.', a: 'That is the cover clip rather than the tool: if its first and last frames do not match, each repeat shows a visible jump. Trim a clean loop with Video Slicer first.' },
-      { q: 'Are my files uploaded?', a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your video and music never leave your device.' },
+      {
+        q: 'How do I get chapters on YouTube?',
+        a: 'Paste the list this tool generates into your video description in YouTube Studio. YouTube only reads chapters from the description — it does not read chapter data embedded in the file.',
+      },
+      {
+        q: "Why won't YouTube show my chapters?",
+        a: 'YouTube silently ignores a chapter list unless all four rules hold: the first timestamp is 00:00, there are at least three entries, they are in ascending order, and each chapter lasts at least 10 seconds. This tool checks your playlist against those rules before you upload.',
+      },
+      {
+        q: 'Does YouTube recognise the chapters stored inside the MP4?',
+        a: "No. Embedded chapters are useful in VLC and other local players, but YouTube's chapter feature only ever reads the description text.",
+      },
+      {
+        q: 'Is the cover video re-encoded?',
+        a: 'No. The video stream is copied, so the picture is identical to your original file. Only the audio is re-encoded, because a playlist routinely mixes formats that cannot be joined any other way.',
+      },
+      {
+        q: 'What audio formats can I use?',
+        a: 'MP3, M4A/AAC, WAV, Opus, OGG and FLAC — mixed freely in one playlist.',
+      },
+      {
+        q: 'How big will the file be?',
+        a: "The video is copied, so the size is roughly your cover's bitrate multiplied by the total length. A 4-minute playlist under a 3 Mbit/s cover lands near 90 MB. Shrinking the cover first with Video Resizer is the cheapest fix.",
+      },
+      {
+        q: 'Can I use any music?',
+        a: "Only music you have the rights to. Uploading copyrighted songs can trigger a Content ID claim — ads on the video, muting, or blocking in some countries — which is outside any tool's control. Your own music or royalty-free tracks avoid the issue.",
+      },
+      {
+        q: 'My cover loop looks jumpy.',
+        a: 'That is the cover clip rather than the tool: if its first and last frames do not match, each repeat shows a visible jump. Trim a clean loop with Video Slicer first.',
+      },
+      {
+        q: 'Are my files uploaded?',
+        a: 'No. Everything runs locally in your browser via ffmpeg.wasm. Your video and music never leave your device.',
+      },
     ],
   },
   'image-resize': {
@@ -1438,13 +1717,34 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>Related:</strong> <a href="video-frame-grabber/">Video Frame Grabber</a> — pull a still out of a video first, <a href="video-resize/">Video Resizer</a> — the same idea for video, <a href="image-to-video/">Image to Video</a> — turn a resized photo into a video.</p>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Does it upload my photos?', a: 'No. Everything happens in this tab: the images are decoded, scaled and encoded on your device and never leave it.' },
-      { q: 'Why is the result slightly under the megapixels I asked for?', a: 'Sizes have to be whole pixels. Ask for 8 MP and you get the nearest dimensions that keep the aspect ratio, which lands a fraction under. The exact size is shown on each row before you run it.' },
-      { q: 'Can it make my photo bigger?', a: 'No. If the target is larger than the source, the tool leaves the size alone and tells you, rather than inventing pixels.' },
-      { q: 'Will resizing make my image lossy?', a: 'PNG output is lossless and keeps transparency. JPEG and WebP re-encode, so they are lossy at any quality below 100% — unavoidable when pixels are resampled.' },
-      { q: 'Can it open HEIC photos from an iPhone?', a: 'Only in browsers that have a HEIC decoder, which in practice means Safari. Desktop Chrome and Firefox cannot decode HEIC at all; the tool names the file it could not read rather than failing quietly.' },
-      { q: 'Is there a size limit?', a: 'A browser canvas cannot go past 16384 pixels on a side, and very high pixel counts run the tab out of memory, so images beyond that are refused up front with the reason.' },
-      { q: 'Which formats can it write?', a: 'JPEG, PNG and WebP everywhere. AVIF is offered only when the browser can genuinely write it — Chrome accepts the request and silently hands back a PNG, so the tool asks the browser with a test encode first and checks the result.' },
+      {
+        q: 'Does it upload my photos?',
+        a: 'No. Everything happens in this tab: the images are decoded, scaled and encoded on your device and never leave it.',
+      },
+      {
+        q: 'Why is the result slightly under the megapixels I asked for?',
+        a: 'Sizes have to be whole pixels. Ask for 8 MP and you get the nearest dimensions that keep the aspect ratio, which lands a fraction under. The exact size is shown on each row before you run it.',
+      },
+      {
+        q: 'Can it make my photo bigger?',
+        a: 'No. If the target is larger than the source, the tool leaves the size alone and tells you, rather than inventing pixels.',
+      },
+      {
+        q: 'Will resizing make my image lossy?',
+        a: 'PNG output is lossless and keeps transparency. JPEG and WebP re-encode, so they are lossy at any quality below 100% — unavoidable when pixels are resampled.',
+      },
+      {
+        q: 'Can it open HEIC photos from an iPhone?',
+        a: 'Only in browsers that have a HEIC decoder, which in practice means Safari. Desktop Chrome and Firefox cannot decode HEIC at all; the tool names the file it could not read rather than failing quietly.',
+      },
+      {
+        q: 'Is there a size limit?',
+        a: 'A browser canvas cannot go past 16384 pixels on a side, and very high pixel counts run the tab out of memory, so images beyond that are refused up front with the reason.',
+      },
+      {
+        q: 'Which formats can it write?',
+        a: 'JPEG, PNG and WebP everywhere. AVIF is offered only when the browser can genuinely write it — Chrome accepts the request and silently hands back a PNG, so the tool asks the browser with a test encode first and checks the result.',
+      },
     ],
   },
   'audio-slice': {
@@ -1511,19 +1811,41 @@ print(json.dumps(data, indent=2))</pre>
 <p><strong>Related:</strong> <a href="video-audio-extract/">Video Audio Extractor</a> — pull the audio out of a video first, <a href="video-audio-mix/">Video Audio Mixer</a> — put a cut track back under a video, <a href="music-video/">Music Video Builder</a> — loop a cover under a playlist.</p>
 <p><a href="../">← Back to all Paimon Tools</a></p>`,
     faq: [
-      { q: 'Is my audio uploaded anywhere?', a: 'No. Your file is read in the browser tab and never leaves your device.' },
-      { q: 'Does a lossless cut lose any quality?', a: 'None at all — the samples are copied byte for byte, with no re-encode. What you trade is precision: the cut snaps to the codec frame, which is about 26 ms on MP3, 21 ms on AAC and 20 ms on Opus. WAV and FLAC are sample-exact.' },
-      { q: 'Why does my cut start slightly late (or early)?', a: 'That is the frame boundary of lossless mode. Choose "Exact cut" to land precisely on the time you typed — it re-encodes the audio to get there.' },
-      { q: 'Can I split a file into equal parts?', a: 'Yes, 2 to 30 parts. The split is done in a single pass so parts tile the source exactly and rejoin without a dropped or duplicated frame.' },
-      { q: 'Will cutting make my MP3 worse?', a: 'Not in lossless mode — the bitstream is copied untouched. In exact mode the audio is encoded again, so an MP3 loses one generation, which is why lossless is the default.' },
-      { q: 'Which formats can it read and write?', a: 'Reads MP3, WAV, M4A/AAC, FLAC, OGG/Vorbis and Opus (plus a few more ffmpeg knows). Writes MP3, WAV, FLAC, M4A, Opus and Ogg, or keeps the source format.' },
-      { q: 'Can I add a fade in or fade out?', a: 'Yes, up to 3 seconds each. A fade is a filter, so the audio is re-encoded — the tool says so before you run it.' },
+      {
+        q: 'Is my audio uploaded anywhere?',
+        a: 'No. Your file is read in the browser tab and never leaves your device.',
+      },
+      {
+        q: 'Does a lossless cut lose any quality?',
+        a: 'None at all — the samples are copied byte for byte, with no re-encode. What you trade is precision: the cut snaps to the codec frame, which is about 26 ms on MP3, 21 ms on AAC and 20 ms on Opus. WAV and FLAC are sample-exact.',
+      },
+      {
+        q: 'Why does my cut start slightly late (or early)?',
+        a: 'That is the frame boundary of lossless mode. Choose "Exact cut" to land precisely on the time you typed — it re-encodes the audio to get there.',
+      },
+      {
+        q: 'Can I split a file into equal parts?',
+        a: 'Yes, 2 to 30 parts. The split is done in a single pass so parts tile the source exactly and rejoin without a dropped or duplicated frame.',
+      },
+      {
+        q: 'Will cutting make my MP3 worse?',
+        a: 'Not in lossless mode — the bitstream is copied untouched. In exact mode the audio is encoded again, so an MP3 loses one generation, which is why lossless is the default.',
+      },
+      {
+        q: 'Which formats can it read and write?',
+        a: 'Reads MP3, WAV, M4A/AAC, FLAC, OGG/Vorbis and Opus (plus a few more ffmpeg knows). Writes MP3, WAV, FLAC, M4A, Opus and Ogg, or keeps the source format.',
+      },
+      {
+        q: 'Can I add a fade in or fade out?',
+        a: 'Yes, up to 3 seconds each. A fade is a filter, so the audio is re-encoded — the tool says so before you run it.',
+      },
       { q: 'Does it work on iPhone voice memos?', a: 'Yes — .m4a from a phone is read and cut normally.' },
     ],
   },
-  '404': {
+  404: {
     title: 'Page Not Found - Paimon Tools',
-    description: 'The page you are looking for does not exist. Browse our free JSON, CSV and Excel conversion tools, code playground, and developer utilities.',
+    description:
+      'The page you are looking for does not exist. Browse our free JSON, CSV and Excel conversion tools, code playground, and developer utilities.',
     path: '404',
     ogImage: DEFAULT_OG_IMAGE,
     ogImageAlt: 'Paimon Tools - page not found',
@@ -1544,7 +1866,7 @@ print(json.dumps(data, indent=2))</pre>
 </ul>
 <p>Or <a href="../">return to the homepage</a>.</p>`,
   },
-};
+}
 
 /**
  * Build BreadcrumbList JSON-LD for a tool page.
@@ -1568,9 +1890,7 @@ export function breadcrumbLdFor(toolId) {
       name: parts[0],
       // Link position 2 to the nearest actual page:
       // "Playground" → /code/, everything else → home
-      item: parts[0].toLowerCase() === 'playground'
-        ? `${SITE_URL}/code/`
-        : `${SITE_URL}/`,
+      item: parts[0].toLowerCase() === 'playground' ? `${SITE_URL}/code/` : `${SITE_URL}/`,
     })
     items.push({
       '@type': 'ListItem',
@@ -1586,8 +1906,6 @@ export function breadcrumbLdFor(toolId) {
     itemListElement: items,
   }
 }
-
-
 
 /**
  * Build FAQPage JSON-LD for a tool page with FAQ content.
@@ -1615,8 +1933,14 @@ export function faqLdFor(toolId) {
  */
 export function howToLdFor(toolId) {
   const CONVERTER_TOOLS = new Set([
-    'json-to-csv', 'csv-to-json', 'json-to-excel', 'excel-to-json',
-    'csv-to-excel', 'excel-to-csv', 'yaml-to-json', 'json-to-yaml',
+    'json-to-csv',
+    'csv-to-json',
+    'json-to-excel',
+    'excel-to-json',
+    'csv-to-excel',
+    'excel-to-csv',
+    'yaml-to-json',
+    'json-to-yaml',
   ])
   if (!CONVERTER_TOOLS.has(toolId)) return null
 
@@ -1720,9 +2044,7 @@ export function jsonLdFor(toolId) {
   const howToLd = howToLdFor(toolId)
   if (howToLd) schemas.push(howToLd)
 
-  return schemas.length === 1
-    ? schemas[0]
-    : { '@context': 'https://schema.org', '@graph': schemas }
+  return schemas.length === 1 ? schemas[0] : { '@context': 'https://schema.org', '@graph': schemas }
 }
 
 /** Crawlable noscript body for a tool (or home) page. */
