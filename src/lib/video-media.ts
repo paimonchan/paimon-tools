@@ -70,7 +70,7 @@ let ffmpegPromise: Promise<FFmpeg> | null = null
  * fetched (and memory-cached via toBlobURL) only on the first call, i.e. the
  * first time the user downloads a slice.
  */
-function getFFmpeg(): Promise<FFmpeg> {
+export function getFFmpeg(): Promise<FFmpeg> {
   if (!ffmpegPromise) {
     ffmpegPromise = (async () => {
       const ffmpeg = new FFmpeg()

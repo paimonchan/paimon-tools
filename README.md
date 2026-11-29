@@ -43,7 +43,7 @@ and discarded when you close the tab.
 
 ## 🧰 Tools
 
-**33 tools** across six categories, plus a multi-language code playground.
+**34 tools** across seven categories, plus a multi-language code playground.
 
 ### 🔄 Convert
 
@@ -93,6 +93,12 @@ commas, and comments are accepted.
 | Tool | What it does |
 |------|--------------|
 | [Image Resizer](https://paimonchan.github.io/paimon-tools/image-resize/) | Resize one image or a batch by megapixels (48 MP → 8 MP) or exact width — JPEG/PNG/WebP out, EXIF rotation fixed, never upscaled, no ffmpeg |
+
+### 🎵 Audio
+
+| Tool | What it does |
+|------|--------------|
+| [Audio Slicer](https://paimonchan.github.io/paimon-tools/audio-slice/) | Cut a clip out of an audio file, or split it into equal parts — lossless cut (bit-identical samples, MP3 snaps to a 26 ms frame) or exact cut (to the millisecond); MP3/WAV/FLAC/M4A/Opus/Ogg out, fades, waveform |
 
 ### 🛠️ Utilities
 

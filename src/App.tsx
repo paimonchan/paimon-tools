@@ -41,6 +41,7 @@ const VideoCompressorTool = lazyWithRetry(() => import('./components/VideoCompre
 const VideoMetadataTool = lazyWithRetry(() => import('./components/VideoMetadataTool'))
 const VideoCompareTool = lazyWithRetry(() => import('./components/VideoCompareTool'))
 const ImageResizerTool = lazyWithRetry(() => import('./components/ImageResizerTool'))
+const AudioSlicerTool = lazyWithRetry(() => import('./components/AudioSlicerTool'))
 
 // Registry pattern for ref tools — add new tools here, routing auto-works
 const REF_TOOLS: Record<string, LazyExoticComponent<ComponentType<any>>> = {
@@ -63,6 +64,7 @@ const REF_TOOLS: Record<string, LazyExoticComponent<ComponentType<any>>> = {
   'video-metadata': VideoMetadataTool,
   'video-compare': VideoCompareTool,
   'image-resize': ImageResizerTool,
+  'audio-slice': AudioSlicerTool,
 }
 
 function Shell() {

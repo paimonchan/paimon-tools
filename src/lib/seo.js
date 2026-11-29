@@ -54,6 +54,7 @@ export const HOME_SEO = {
   <li><a href="image-to-video/">Image to Video</a> - turn a photo and an audio track into an MP4, with vertical presets for Reels and Shorts
   <li><a href="music-video/">Music Video Builder</a> - loop a cover video under a playlist of songs and get the YouTube chapter list
   <li><a href="image-resize/">Image Resizer</a> - resize a photo by megapixels or exact width, in your browser
+  <li><a href="audio-slice/">Audio Slicer</a> - cut a clip out of an audio file, or split it into equal parts
   <li><a href="postgres-explain/">PostgreSQL EXPLAIN Visualizer</a> - visualize query plans
 </ul>
 <p><em>100% client-side, open source, privacy-first. Enable JavaScript for the full interactive experience.</em></p>`,
@@ -1446,6 +1447,80 @@ print(json.dumps(data, indent=2))</pre>
       { q: 'Which formats can it write?', a: 'JPEG, PNG and WebP everywhere. AVIF is offered only when the browser can genuinely write it — Chrome accepts the request and silently hands back a PNG, so the tool asks the browser with a test encode first and checks the result.' },
     ],
   },
+  'audio-slice': {
+    title: 'Audio Slicer - Cut or Split an MP3, WAV or FLAC in Your Browser | Paimon Tools',
+    description:
+      'Cut a clip out of any audio file, or split a song into equal parts. A lossless cut copies the samples untouched (MP3 snaps to a 26 ms frame, WAV is sample-exact); an exact cut lands on the millisecond. MP3, WAV, M4A, FLAC, Opus and Ogg out — no upload, all in your browser.',
+    path: 'audio-slice',
+    ogImage: DEFAULT_OG_IMAGE,
+    ogImageAlt: 'Paimon Tools Audio Slicer - cut and split audio in your browser',
+    h1: 'Audio Slicer - Cut a Clip or Split an Audio File',
+    breadcrumb: 'Audio / Audio Slicer',
+    keywords: [
+      'cut mp3',
+      'trim audio',
+      'audio cutter',
+      'audio trimmer online',
+      'split mp3 into parts',
+      'mp3 cutter',
+      'song cutter',
+      'trim wav',
+      'flac cutter',
+      'cut music without uploading',
+      'lossless audio cut',
+      'fade in fade out audio',
+      'split audio into equal parts',
+      'ringtone from a song',
+      'remove a section of audio',
+    ],
+    preloads: [],
+    bodyHtml: `<h2>Audio Slicer - Cut a Clip or Split an Audio File</h2>
+<p>Drop an MP3, WAV, M4A, FLAC, OGG or Opus file and take a piece out of it — or split the whole thing into equal parts. You get a waveform you can drag on, a lossless cut that leaves the audio untouched, and an exact cut that lands on the millisecond. Nothing is uploaded: the file is read in this tab.</p>
+<h2>How to use it</h2>
+<ol>
+  <li>Drop your audio file, or click to browse</li>
+  <li>Drag the two handles on the waveform, type a time, or play until you hear the spot and hit <strong>Set A / Set B</strong></li>
+  <li>Pick what the cut costs you: <strong>Lossless cut</strong> (no re-encode) or <strong>Exact cut</strong> (lands on the millisecond)</li>
+  <li>Choose an output format if you want one, add a fade, then cut</li>
+  <li>For equal parts, switch to <strong>Split</strong>, choose 2–30 parts, and split once</li>
+</ol>
+<h2>Lossless cut vs exact cut</h2>
+<p>Audio has no keyframes, so a lossless cut is far tighter than a lossless video cut — but it is still not free. Measured on this engine, with a cut asked to start at 2.000 s:</p>
+<ul>
+  <li><strong>Lossless cut</strong> — no audio is re-encoded, so the samples come out <em>bit-identical</em> to the source. The cut point snaps to the codec's frame: about <strong>26 ms</strong> on MP3, 21 ms on AAC, 20 ms on Opus. On WAV and FLAC the cut is sample-exact. This is the default.</li>
+  <li><strong>Exact cut</strong> — lands exactly on the times you typed and produces exactly that length, but the audio is encoded again, so a lossy source loses one generation. Use it when the millisecond matters.</li>
+</ul>
+<p>If your source is already lossless (WAV or FLAC), the exact cut costs you nothing and is used automatically — re-encoding FLAC is lossless, so there is no reason to accept a frame-boundary cut.</p>
+<h2>Splitting into equal parts</h2>
+<p>Split uses a single pass through the file so the parts tile it exactly — no frame is dropped or repeated where two parts meet, which is what makes them rejoin cleanly later. Parts are numbered <code>track-part-1-of-4.mp3</code> so they sort back into order.</p>
+<h2>Formats</h2>
+<ul>
+  <li><strong>MP3</strong> — universal, lossy. Best when the target device is fussy.</li>
+  <li><strong>WAV</strong> — uncompressed PCM, lossless. Big files.</li>
+  <li><strong>FLAC</strong> — lossless and about 40% smaller than WAV.</li>
+  <li><strong>M4A (AAC)</strong> — the phone-friendly lossy format.</li>
+  <li><strong>Opus / Ogg</strong> — small, modern, great for speech.</li>
+</ul>
+<h2>FAQs</h2>
+<p><strong>Is my audio uploaded anywhere?</strong> No. It is read in your browser and never leaves your device.</p>
+<p><strong>Does "lossless cut" mean zero quality loss?</strong> Yes — the samples are copied byte for byte, so there is no quality loss at all. The trade-off is where the cut can land: on an MP3 the nearest frame, which can be up to 26 ms away from the time you asked for.</p>
+<p><strong>Why does my cut start a tiny bit late?</strong> That is the frame boundary in lossless mode. Pick <strong>Exact cut</strong> if you need the precise millisecond; it re-encodes to get there.</p>
+<p><strong>Can I split a song into equal parts?</strong> Yes — 2 to 30 parts, in one pass, at the exact boundaries.</p>
+<p><strong>Can I fade in or out?</strong> Yes, and a fade means the audio is re-encoded — a filter cannot be stream-copied. The tool tells you when that happens.</p>
+<p><strong>Can it make a ringtone?</strong> Cut the section you want and save it. Exporting to a phone-specific ringtone container is not supported, but MP3 and M4A both work on Android and iPhone.</p>
+<p><strong>Related:</strong> <a href="video-audio-extract/">Video Audio Extractor</a> — pull the audio out of a video first, <a href="video-audio-mix/">Video Audio Mixer</a> — put a cut track back under a video, <a href="music-video/">Music Video Builder</a> — loop a cover under a playlist.</p>
+<p><a href="../">← Back to all Paimon Tools</a></p>`,
+    faq: [
+      { q: 'Is my audio uploaded anywhere?', a: 'No. Your file is read in the browser tab and never leaves your device.' },
+      { q: 'Does a lossless cut lose any quality?', a: 'None at all — the samples are copied byte for byte, with no re-encode. What you trade is precision: the cut snaps to the codec frame, which is about 26 ms on MP3, 21 ms on AAC and 20 ms on Opus. WAV and FLAC are sample-exact.' },
+      { q: 'Why does my cut start slightly late (or early)?', a: 'That is the frame boundary of lossless mode. Choose "Exact cut" to land precisely on the time you typed — it re-encodes the audio to get there.' },
+      { q: 'Can I split a file into equal parts?', a: 'Yes, 2 to 30 parts. The split is done in a single pass so parts tile the source exactly and rejoin without a dropped or duplicated frame.' },
+      { q: 'Will cutting make my MP3 worse?', a: 'Not in lossless mode — the bitstream is copied untouched. In exact mode the audio is encoded again, so an MP3 loses one generation, which is why lossless is the default.' },
+      { q: 'Which formats can it read and write?', a: 'Reads MP3, WAV, M4A/AAC, FLAC, OGG/Vorbis and Opus (plus a few more ffmpeg knows). Writes MP3, WAV, FLAC, M4A, Opus and Ogg, or keeps the source format.' },
+      { q: 'Can I add a fade in or fade out?', a: 'Yes, up to 3 seconds each. A fade is a filter, so the audio is re-encoded — the tool says so before you run it.' },
+      { q: 'Does it work on iPhone voice memos?', a: 'Yes — .m4a from a phone is read and cut normally.' },
+    ],
+  },
   '404': {
     title: 'Page Not Found - Paimon Tools',
     description: 'The page you are looking for does not exist. Browse our free JSON, CSV and Excel conversion tools, code playground, and developer utilities.',
@@ -1675,6 +1750,7 @@ export function noscriptBodyFor(toolId) {
         <li><a href="${SITE_URL}/diff-tool/">Diff Tool</a> - compare two texts side by side</li>
         <li><a href="${SITE_URL}/video-slice/">Video Slicer</a> - losslessly trim and cut MP4 videos</li>
         <li><a href="${SITE_URL}/image-resize/">Image Resizer</a> - resize a photo by megapixels or exact width</li>
+        <li><a href="${SITE_URL}/audio-slice/">Audio Slicer</a> - cut a clip from an audio file, or split it into parts</li>
         <li><a href="${SITE_URL}/postgres-explain/">PostgreSQL EXPLAIN Visualizer</a> - visualize query plans</li>
         <li><a href="${SITE_URL}/code/">Code Playground</a> - run JavaScript, Python &amp; HTML</li>
       </ul>

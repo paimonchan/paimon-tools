@@ -31,13 +31,13 @@ export interface ToolOutput {
 }
 /** Fields shared by every tool — enough for sidebar rendering & palette search. */
 export type IconName =
-  'arrow-left-right' | 'braces' | 'file-code' | 'file-spreadsheet' | 'file-json' | 'file-text' | 'fingerprint' | 'git-branch' | 'git-compare' | 'hash' | 'layers' | 'minimize-2' | 'play' | 'list' | 'scissors' | 'merge' | 'music' | 'clapperboard' | 'volume-x' | 'image' | 'scaling' | 'image-play' | 'list-music' | 'gauge' | 'chevrons-down-up' | 'file-search' | 'columns-2' | 'images'
+  'arrow-left-right' | 'braces' | 'file-code' | 'file-spreadsheet' | 'file-json' | 'file-text' | 'fingerprint' | 'git-branch' | 'git-compare' | 'hash' | 'layers' | 'minimize-2' | 'play' | 'list' | 'scissors' | 'merge' | 'music' | 'clapperboard' | 'volume-x' | 'image' | 'scaling' | 'image-play' | 'list-music' | 'gauge' | 'chevrons-down-up' | 'file-search' | 'columns-2' | 'images' | 'waveform'
 export interface ToolBase {
   id: ToolId
   name: string
   /** Optional shorter label for tight UI (sidebar, palette). Falls back to `name`. */
   shortName?: string
-  category: 'Convert' | 'Format' | 'Video' | 'Image' | 'Tools' | 'Database'
+  category: 'Convert' | 'Format' | 'Video' | 'Audio' | 'Image' | 'Tools' | 'Database'
   icon: IconName
   keywords: string[]
   description: string
@@ -73,7 +73,7 @@ const SAMPLE = {
   uglyJson: `{"id":1,"name":"Paimon","role":"Guide","stats":{"hp":10164,"atk":311,"def":1234},"tags":["emergency","food","best"]}`,
 }
 // ── Categories ────────────────────────────────────────
-export const CATEGORIES = ['Convert', 'Format', 'Video', 'Image', 'Tools', 'Database'] as const
+export const CATEGORIES = ['Convert', 'Format', 'Video', 'Audio', 'Image', 'Tools', 'Database'] as const
 // ── Tool registry ─────────────────────────────────────
 export const TOOLS: ToolDefinition[] = [
   {
@@ -490,6 +490,17 @@ export const TOOLS: ToolDefinition[] = [
     keywords: ['resize image', 'resize photo', 'image resizer', 'megapixels', 'mp', 'shrink photo', 'scale image', 'downscale image', 'batch resize', 'resize multiple images', 'convert image', 'jpeg', 'png', 'webp', 'avif', 'photo too big', 'reduce image size', 'image dimensions', 'set image width', 'heic'],
     description:
       'Resize one image or a whole batch in your browser — by megapixels (says 48 MP, wants 8) or by an exact width. Keeps the aspect ratio, honours EXIF rotation, never upscales, and can write JPEG, PNG or WebP. No ffmpeg, no upload: the picture is decoded, scaled and encoded on your device.',
+  },
+  {
+    id: 'audio-slice',
+    name: 'Audio Slicer',
+    shortName: 'Audio Slicer',
+    category: 'Audio',
+    type: 'ref',
+    icon: 'waveform',
+    keywords: ['cut mp3', 'trim audio', 'audio cutter', 'audio trimmer', 'slice audio', 'split mp3', 'mp3 cutter', 'song cutter', 'trim wav', 'flac cutter', 'ringtone maker', 'cut music', 'audio editor', 'remove part of song', 'split audio into parts', 'lossless audio cut', 'fade in fade out'],
+    description:
+      'Cut a clip out of any audio file, or split it into equal parts. A lossless cut copies the samples untouched (MP3 snaps to a 26 ms frame, WAV is sample-exact); an exact cut lands on the millisecond and re-encodes. 100% client-side — nothing is uploaded.',
   },
 ]
 // ── Lookup helpers ────────────────────────────────────
