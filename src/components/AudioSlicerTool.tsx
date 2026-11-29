@@ -17,6 +17,7 @@ import {
   makeAudioPartFilename,
   makeAudioSliceFilename,
   planCut,
+  sameAsSource,
   splitAccuracyHint,
   splitRanges,
   type AudioFormatId,
@@ -115,7 +116,7 @@ export default function AudioSlicerTool() {
 
   const duration = info?.duration ?? 0
   const format = useMemo(
-    () => EXPLICIT_FORMATS.find((f) => f.id === formatId) ?? { id: 'same' as AudioFormatId, label: 'Same as the source', ext: info?.ext ?? 'bin', codec: null, container: null, lossless: false, bitrates: [], defaultBitrate: 0 },
+    () => EXPLICIT_FORMATS.find((f) => f.id === formatId) ?? sameAsSource(info?.codec ?? null, info?.ext ?? 'bin'),
     [formatId, info],
   )
   const fades = fadeIn > 0 || fadeOut > 0
@@ -125,9 +126,7 @@ export default function AudioSlicerTool() {
         ? planCut({
             sourceCodec: info.codec,
             sourceExt: info.ext,
-            format: formatId === 'same'
-              ? { id: 'same', label: 'Same as the source', ext: info.ext, codec: info.codec, container: null, lossless: isLosslessCodec(info.codec), bitrates: [], defaultBitrate: 0 }
-              : format,
+            format: formatId === 'same' ? sameAsSource(info.codec, info.ext) : format,
             mode: cutMode,
             fades,
           })
@@ -136,7 +135,9 @@ export default function AudioSlicerTool() {
   )
 
   const cutSeconds = Math.max(0, end - start)
-  const estimate = info && plan ? estimateAudioBytes(cutSeconds, formatId === 'same' ? { ...format, codec: plan.codec, ext: plan.ext } : format, bitrate, info.sampleRate, info.channels) : 0
+  const estimate = info && plan
+    ? estimateAudioBytes(cutSeconds, { ...format, codec: plan.codec, ext: plan.ext }, bitrate, info.sampleRate, info.channels)
+    : 0
 
   // ── Load a file ────────────────────────────────────────
   const loadFile = useCallback(

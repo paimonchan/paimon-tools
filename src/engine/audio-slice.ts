@@ -22,6 +22,12 @@ export interface AudioFormat {
   ext: string
   /** ffmpeg encoder, null for "same as the source". */
   codec: string | null
+  /**
+   * The codec name this encoder writes INTO the stream (`libmp3lame` writes
+   * `mp3`). A stream copy is only the same stream when the source codec equals
+   * this — comparing the encoder name to the codec name never matches.
+   */
+  streamCodec: string
   /** `-f` container, or null to let ffmpeg pick from the extension. */
   container: string | null
   /** True when this output loses nothing: a re-encode here is free of damage. */
@@ -37,18 +43,34 @@ export const AUDIO_FORMATS: AudioFormat[] = [
     label: 'Same as the source',
     ext: '',
     codec: null,
+    streamCodec: '',
     container: null,
     lossless: false,
     bitrates: [],
     defaultBitrate: 0,
   },
-  { id: 'mp3', label: 'MP3', ext: 'mp3', codec: 'libmp3lame', container: null, lossless: false, bitrates: [128, 192, 256, 320], defaultBitrate: 192 },
-  { id: 'm4a', label: 'M4A (AAC)', ext: 'm4a', codec: 'aac', container: 'ipod', lossless: false, bitrates: [128, 192, 256], defaultBitrate: 192 },
-  { id: 'wav', label: 'WAV (PCM)', ext: 'wav', codec: 'pcm_s16le', container: 'wav', lossless: true, bitrates: [], defaultBitrate: 0 },
-  { id: 'flac', label: 'FLAC (lossless)', ext: 'flac', codec: 'flac', container: null, lossless: true, bitrates: [], defaultBitrate: 0 },
-  { id: 'opus', label: 'Opus', ext: 'opus', codec: 'libopus', container: null, lossless: false, bitrates: [96, 128, 192], defaultBitrate: 128 },
-  { id: 'ogg', label: 'Vorbis (Ogg)', ext: 'ogg', codec: 'libvorbis', container: 'ogg', lossless: false, bitrates: [96, 128, 192], defaultBitrate: 128 },
+  { id: 'mp3', label: 'MP3', ext: 'mp3', codec: 'libmp3lame', streamCodec: 'mp3', container: null, lossless: false, bitrates: [128, 192, 256, 320], defaultBitrate: 192 },
+  { id: 'm4a', label: 'M4A (AAC)', ext: 'm4a', codec: 'aac', streamCodec: 'aac', container: 'ipod', lossless: false, bitrates: [128, 192, 256], defaultBitrate: 192 },
+  { id: 'wav', label: 'WAV (PCM)', ext: 'wav', codec: 'pcm_s16le', streamCodec: 'pcm_s16le', container: 'wav', lossless: true, bitrates: [], defaultBitrate: 0 },
+  { id: 'flac', label: 'FLAC (lossless)', ext: 'flac', codec: 'flac', streamCodec: 'flac', container: null, lossless: true, bitrates: [], defaultBitrate: 0 },
+  { id: 'opus', label: 'Opus', ext: 'opus', codec: 'libopus', streamCodec: 'opus', container: null, lossless: false, bitrates: [96, 128, 192], defaultBitrate: 128 },
+  { id: 'ogg', label: 'Vorbis (Ogg)', ext: 'ogg', codec: 'libvorbis', streamCodec: 'vorbis', container: 'ogg', lossless: false, bitrates: [96, 128, 192], defaultBitrate: 128 },
 ]
+
+/** The "same as the source" format, resolved against a probed source. */
+export function sameAsSource(sourceCodec: string | null, sourceExt: string): AudioFormat {
+  return {
+    id: 'same',
+    label: 'Same as the source',
+    ext: sourceExt,
+    codec: sourceCodec,
+    streamCodec: sourceCodec ?? '',
+    container: null,
+    lossless: isLosslessCodec(sourceCodec),
+    bitrates: [],
+    defaultBitrate: 0,
+  }
+}
 
 export function formatById(id: AudioFormatId): AudioFormat {
   return AUDIO_FORMATS.find((f) => f.id === id) ?? AUDIO_FORMATS[0]
@@ -155,9 +177,13 @@ export function planCut({ sourceCodec, sourceExt, format, mode, fades }: PlanInp
     }
   }
 
-  const canCopy = mode === 'copy' && !!sourceCodec && codec === sourceCodec && (sameTarget || format.codec === sourceCodec)
+  // A stream copy is only legal when the target IS the source stream. The
+  // encoder name is not the codec name: `libmp3lame` writes `mp3`, so comparing
+  // them directly would silently refuse the lossless path on MP3/Opus/Vorbis.
+  const targetStream = sameTarget ? sourceCodec : format.streamCodec
+  const canCopy = mode === 'copy' && !!sourceCodec && targetStream === sourceCodec
   if (canCopy) {
-    const g = frameGranularityMs(codec)
+    const g = frameGranularityMs(targetStream)
     return {
       reencode: false,
       codec,
