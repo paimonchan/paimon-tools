@@ -508,7 +508,11 @@ export default function VideoMergerTool() {
                     <li
                       key={i}
                       className={`flex items-center gap-2 px-3 py-2 ${
-                        bad ? 'border-l-2 border-red-500/60 bg-red-500/5' : ''
+                        bad
+                          ? mode === 'reencode' && !plan.blocked
+                            ? 'border-l-2 border-sky-500/60 bg-sky-500/5'
+                            : 'border-l-2 border-red-500/60 bg-red-500/5'
+                          : ''
                       }`}
                     >
                       <span className="w-5 shrink-0 text-center font-mono text-[11px] text-ink-500">#{i + 1}</span>
