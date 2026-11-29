@@ -142,6 +142,29 @@ export default function AudioSlicerTool() {
     },
     [duration, start],
   )
+  // "Set A/B here" keeps the range valid by clamping — and says so, because the
+  // alternative (a button that silently lands short, or goes dead) is what this
+  // tool used to do.
+  const setHere = useCallback(
+    (which: 'start' | 'end') => {
+      if (!duration) return
+      const eff =
+        which === 'start'
+          ? Math.max(0, Math.min(playhead, end - 0.01))
+          : Math.min(duration, Math.max(playhead, start + 0.01))
+      if (which === 'start') setStart(eff)
+      else setEnd(eff)
+      setRangeNote(
+        Math.abs(eff - playhead) < 0.0005
+          ? null
+          : which === 'start'
+            ? `The playhead is past B — A set to ${formatClock(eff)}, right before B`
+            : `The playhead is before A — B set to ${formatClock(eff)}, right after A`,
+      )
+    },
+    [duration, playhead, start, end],
+  )
+
   const commitTime = useCallback(
     (which: 'start' | 'end', text: string) => {
       setDraft(null)
@@ -674,19 +697,20 @@ export default function AudioSlicerTool() {
                   {playing ? 'Pause' : 'Play selection'}
                 </button>
                 <button
-                  onClick={() => applyStart(playhead)}
+                  onClick={() => setHere('start')}
                   className="rounded-md border border-ink-700 px-2.5 py-1 text-[11px] text-ink-300 transition-colors hover:text-honey-300"
                 >
                   Set A here
                 </button>
                 <button
-                  onClick={() => applyEnd(playhead)}
+                  onClick={() => setHere('end')}
                   className="rounded-md border border-ink-700 px-2.5 py-1 text-[11px] text-ink-300 transition-colors hover:text-honey-300"
                 >
                   Set B here
                 </button>
                 <button
                   onClick={() => {
+                    setRangeNote(null)
                     applyStart(0)
                     applyEnd(duration)
                   }}
